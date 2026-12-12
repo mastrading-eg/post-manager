@@ -304,16 +304,16 @@ details.acc .acc-body{padding:0 13px 13px}
 
 <script>
 /* ===== config.js ===== */
-/* إعدادات Firebase — مشروع MAS Trading (الخطة المجانية) */
+/* إعدادات Firebase — مشروع MAS Trading (mas-trading-9dc02، الخطة المجانية) */
 window.MAS_CONFIG = {
   version: '1.0.0',
   firebase: {
-    apiKey: "AIzaSyCRGs2fkOYOBS7yyvHJ-osm8BzYDk1SZjU",
-    authDomain: "mas-trading-store.firebaseapp.com",
-    projectId: "mas-trading-store",
-    storageBucket: "mas-trading-store.appspot.com",
-    messagingSenderId: "551964079694",
-    appId: "1:551964079694:web:8b76f66d8b981eae29b51f"
+    apiKey: "AIzaSyA501kgnSu7q6DEMBTkcKoPUrvSvhLMcV8",
+    authDomain: "mas-trading-9dc02.firebaseapp.com",
+    projectId: "mas-trading-9dc02",
+    storageBucket: "mas-trading-9dc02.firebasestorage.app",
+    messagingSenderId: "1038123864204",
+    appId: "1:1038123864204:web:b6e28a6f5ec60c6adb6ba9"
   }
 };
 
@@ -476,7 +476,7 @@ window.MAS_SEED = {
       createdAt: now - (i + 1) * 60000, updatedAt: now, author: 'MAS Trading', publishedAt: '', notes: ''
     }, p));
     s.seeded = true;
-    s.updatedAt = now;
+    s.updatedAt = 0;
     return s;
   }
 
@@ -495,7 +495,11 @@ window.MAS_SEED = {
 
   const State = {
     data: null,
-    init() { this.data = load(); this.persist(); return this.data; },
+    init() {
+      this.data = load();
+      if (this.data.updatedAt) { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) {} }
+      return this.data;
+    },
     persist() {
       this.data.updatedAt = Date.now();
       try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { console.warn('localStorage', e); }
@@ -629,6 +633,7 @@ window.MAS_SEED = {
       if (this.pushing) { this.schedule(); return; }
       this.pushing = true;
       try {
+        State.data.updatedAt = Date.now();
         await this.api.setDoc(this.docRef(), {
           payload: JSON.stringify(State.data),
           updatedAt: State.data.updatedAt || Date.now(),
