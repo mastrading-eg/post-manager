@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1B33">
+<title>إدارة المنشورات — MAS Trading</title>
+<meta name="description" content="تطبيق إدارة المنشورات: مكتبة بوستات، تقويم نشر، قوالب لكل منصة، هاشتاجات لكل بلد، وحملاتنا.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1B33'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%23C9A227' text-anchor='middle'%3EMAS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A1B33;
+  --navy-2:#061426;
+  --navy-3:#10243F;
+  --navy-4:#16304F;
+  --gold:#C9A227;
+  --gold-2:#E3C46A;
+  --green:#1F7A5A;
+  --red:#B23A48;
+  --amber:#B7791F;
+  --ink:#F5F1E6;
+  --ink-2:#C3CDDD;
+  --muted:#8FA0B8;
+  --line:rgba(201,162,39,.22);
+  --line-2:rgba(255,255,255,.08);
+  --radius:16px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(201,162,39,.12), transparent 60%),
+    radial-gradient(900px 500px at 0% 0%, rgba(31,122,90,.10), transparent 55%),
+    var(--navy-2);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-text-size-adjust:100%;
+  min-height:100vh;
+}
+button,input,select,textarea{font-family:inherit;font-size:1rem;color:inherit}
+a{color:var(--gold-2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;
+  background:linear-gradient(180deg, rgba(10,27,51,.98), rgba(10,27,51,.92));
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{
+  width:42px;height:42px;flex:0 0 42px;border-radius:12px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#12294a,#0a1b33);
+  border:1px solid var(--gold);
+  color:var(--gold-2);font-weight:900;font-size:.8rem;letter-spacing:.5px;
+  box-shadow:inset 0 0 12px rgba(201,162,39,.18);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-text strong{font-size:1.02rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:.7rem;color:var(--muted);letter-spacing:1.5px}
+.top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.72rem;padding:4px 9px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--ink-2);background:rgba(255,255,255,.04);
+  white-space:nowrap;
+}
+.chip-local{border-color:rgba(143,160,184,.4)}
+.chip-synced{border-color:rgba(31,122,90,.7);color:#8FE0C0;background:rgba(31,122,90,.16)}
+.chip-off{border-color:rgba(178,58,72,.6);color:#F0A5AE;background:rgba(178,58,72,.14)}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:sticky;top:63px;z-index:25;
+  display:flex;gap:6px;overflow-x:auto;
+  padding:8px 12px;background:rgba(6,20,38,.92);
+  border-bottom:1px solid var(--line-2);
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;border:1px solid transparent;background:transparent;
+  color:var(--ink-2);padding:7px 13px;border-radius:999px;font-size:.88rem;
+  cursor:pointer;white-space:nowrap;transition:.15s;
+}
+.tab:hover{background:rgba(255,255,255,.05)}
+.tab.is-active{background:var(--gold);color:#101010;font-weight:800;border-color:var(--gold)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1040px;margin:0 auto;padding:16px 14px 64px}
+.view{display:block;animation:fade .18s ease-out}
+.view[hidden]{display:none}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+h2.sec{font-size:1.05rem;margin:22px 0 10px;font-weight:800;display:flex;align-items:center;gap:8px}
+h2.sec:first-child{margin-top:4px}
+h2.sec .count{font-size:.75rem;color:var(--muted);font-weight:600}
+.lead{color:var(--ink-2);font-size:.92rem;margin:0 0 14px}
+
+/* ---------- cards ---------- */
+.card{
+  background:linear-gradient(160deg, rgba(16,36,63,.95), rgba(10,27,51,.95));
+  border:1px solid var(--line-2);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:var(--shadow);
+}
+.card + .card{margin-top:12px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.card-title{font-weight:800;font-size:1rem;margin:0}
+.card-sub{color:var(--muted);font-size:.78rem;margin:2px 0 0}
+
+.grid{display:grid;gap:12px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:720px){
+  .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.stat{
+  background:linear-gradient(160deg, rgba(22,48,79,.9), rgba(10,27,51,.9));
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+}
+.stat b{display:block;font-size:1.6rem;font-weight:900;line-height:1.2}
+.stat span{font-size:.78rem;color:var(--muted)}
+.stat.s-draft b{color:#D6DEEA}
+.stat.s-sched b{color:var(--gold-2)}
+.stat.s-pub b{color:#7FD9B4}
+.stat.s-rej b{color:#EE9AA4}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:12px}
+.field > label{display:block;font-size:.82rem;color:var(--ink-2);margin-bottom:5px;font-weight:600}
+input[type=text],input[type=url],input[type=email],input[type=password],input[type=datetime-local],select,textarea{
+  width:100%;background:rgba(6,20,38,.9);border:1px solid rgba(255,255,255,.13);
+  border-radius:12px;padding:10px 12px;color:var(--ink);outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.15)}
+textarea{min-height:140px;resize:vertical;line-height:1.7}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(0% + 16px) 50%,calc(0% + 21px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:34px}
+.row{display:grid;gap:12px}
+@media(min-width:640px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pick{
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03);
+  color:var(--ink-2);border-radius:999px;padding:6px 13px;font-size:.85rem;cursor:pointer;
+}
+.pick.on{background:rgba(201,162,39,.18);border-color:var(--gold);color:var(--gold-2);font-weight:700}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:12px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);color:var(--ink);
+  padding:10px 15px;font-weight:700;font-size:.9rem;cursor:pointer;transition:.15s;
+}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:linear-gradient(160deg,var(--gold-2),var(--gold));border-color:var(--gold);color:#151006}
+.btn-gold:hover{filter:brightness(1.06);background:linear-gradient(160deg,var(--gold-2),var(--gold))}
+.btn-ghost{background:transparent}
+.btn-danger{border-color:rgba(178,58,72,.6);color:#F0A5AE;background:rgba(178,58,72,.12)}
+.btn-sm{padding:7px 11px;font-size:.82rem;border-radius:10px}
+.btn-block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* ---------- badges ---------- */
+.badge{font-size:.7rem;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap;font-weight:700}
+.b-draft{background:rgba(143,160,184,.15);color:#CBD6E4;border-color:rgba(143,160,184,.4)}
+.b-scheduled{background:rgba(201,162,39,.15);color:var(--gold-2);border-color:rgba(201,162,39,.5)}
+.b-published{background:rgba(31,122,90,.18);color:#8FE0C0;border-color:rgba(31,122,90,.6)}
+.b-rejected{background:rgba(178,58,72,.15);color:#F0A5AE;border-color:rgba(178,58,72,.55)}
+.tag{font-size:.72rem;color:var(--ink-2);background:rgba(255,255,255,.06);border:1px solid var(--line-2);border-radius:8px;padding:2px 8px}
+
+/* ---------- post card ---------- */
+.post{background:linear-gradient(160deg, rgba(16,36,63,.95), rgba(10,27,51,.95));border:1px solid var(--line-2);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow)}
+.post + .post{margin-top:10px}
+.post-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.post-text{white-space:pre-wrap;word-break:break-word;font-size:.94rem;color:#E9EEF6;max-height:120px;overflow:hidden;position:relative}
+.post-text.open{max-height:none}
+.post-text::after{content:'';position:absolute;inset-inline:0;bottom:0;height:34px;background:linear-gradient(180deg,transparent,rgba(10,27,51,.95));pointer-events:none}
+.post-text.open::after{display:none}
+.post-meta{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:.76rem;margin-top:8px}
+.post-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+
+/* ---------- calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cal-title{font-weight:800;font-size:1.05rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-dow{text-align:center;font-size:.7rem;color:var(--muted);padding:4px 0}
+.cal-day{
+  aspect-ratio:1/1;border:1px solid var(--line-2);border-radius:10px;background:rgba(255,255,255,.02);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;padding:2px;font-size:.82rem;position:relative;
+}
+.cal-day.out{opacity:.32}
+.cal-day.today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal-day.sel{background:rgba(201,162,39,.18);border-color:var(--gold)}
+.cal-day .n{font-weight:700}
+.cal-day .dots{display:flex;gap:3px;height:6px}
+.cal-day .dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.cal-day .dot.pub{background:#4FC08D}
+.cal-day .dot.rej{background:#D9737F}
+.cal-day .dot.draft{background:#8FA0B8}
+
+/* ---------- misc ---------- */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:rgba(255,255,255,.03);
+}
+.item-main{min-width:0}
+.item-title{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-sub{color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
+.empty{color:var(--muted);font-size:.88rem;padding:18px;text-align:center;border:1px dashed var(--line-2);border-radius:14px}
+.hr{height:1px;background:var(--line-2);margin:16px 0}
+.note{font-size:.8rem;color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:right}
+.copy-box{display:flex;align-items:center;gap:8px;background:rgba(6,20,38,.85);border:1px solid var(--line-2);border-radius:10px;padding:7px 10px;margin-top:8px}
+.copy-box code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;font-size:.82rem;color:var(--gold-2)}
+
+.toast{
+  position:fixed;inset-inline:0;bottom:22px;margin:0 auto;width:max-content;max-width:90vw;
+  background:rgba(31,122,90,.96);color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:.88rem;font-weight:700;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none;z-index:60;
+}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:rgba(178,58,72,.96)}
+
+.preview{background:rgba(6,20,38,.75);border:1px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.preview .pv-text{white-space:pre-wrap;word-break:break-word;font-size:.92rem}
+.counter{font-size:.75rem;color:var(--muted);text-align:left;margin-top:4px;direction:ltr}
+.counter.over{color:#EE9AA4;font-weight:700}
+
+details.acc{border:1px solid var(--line-2);border-radius:12px;padding:0;background:rgba(255,255,255,.02);margin-top:10px}
+details.acc summary{cursor:pointer;padding:11px 13px;font-weight:700;font-size:.9rem}
+details.acc .acc-body{padding:0 13px 13px}
+
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink-2);padding:6px 11px;border-radius:999px;font-size:.8rem;cursor:pointer}
+.seg button.on{background:rgba(201,162,39,.18);border-color:var(--gold);color:var(--gold-2);font-weight:700}
+
+.tpl{white-space:pre-wrap;background:rgba(6,20,38,.8);border:1px solid var(--line-2);border-radius:12px;padding:11px;font-size:.86rem;color:#DCE5F0;max-height:230px;overflow:auto;margin-top:8px}
+.tags-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag-pill{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);color:var(--gold-2);border-radius:999px;padding:3px 10px;font-size:.78rem}
+.camp-color{width:6px;height:34px;border-radius:4px;flex:0 0 6px}
+
+.camp-img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:10px 0 4px;border:1px solid var(--line-2);display:block}
+.camp-media{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.camp-media label.btn{cursor:pointer}
+
+.post-actions select{width:auto;min-width:96px;padding:6px 26px 6px 10px}
+.cal-dow{font-size:.66rem;white-space:nowrap}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">MAS</div>
+    <div class="brand-text">
+      <strong>إدارة المنشورات</strong>
+      <span>MAS Trading</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="syncChip" class="chip chip-local" title="حالة المزامنة">محلي</span>
+    <button id="btnNewTop" class="btn btn-gold btn-sm" type="button">+ بوست</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="الأقسام">
+  <button class="tab is-active" data-view="home" type="button">الرئيسية</button>
+  <button class="tab" data-view="new" type="button">بوست جديد</button>
+  <button class="tab" data-view="library" type="button">المكتبة</button>
+  <button class="tab" data-view="calendar" type="button">التقويم</button>
+  <button class="tab" data-view="templates" type="button">القوالب</button>
+  <button class="tab" data-view="hashtags" type="button">هاشتاجات</button>
+  <button class="tab" data-view="campaigns" type="button">حملاتنا</button>
+  <button class="tab" data-view="links" type="button">الأرشيف</button>
+  <button class="tab" data-view="settings" type="button">الإعدادات</button>
+</nav>
+
+<main id="app" class="wrap">
+  <section class="view" id="view-home" data-view="home"></section>
+  <section class="view" id="view-new" data-view="new" hidden></section>
+  <section class="view" id="view-library" data-view="library" hidden></section>
+  <section class="view" id="view-calendar" data-view="calendar" hidden></section>
+  <section class="view" id="view-templates" data-view="templates" hidden></section>
+  <section class="view" id="view-hashtags" data-view="hashtags" hidden></section>
+  <section class="view" id="view-campaigns" data-view="campaigns" hidden></section>
+  <section class="view" id="view-links" data-view="links" hidden></section>
+  <section class="view" id="view-settings" data-view="settings" hidden></section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== config.js ===== */
+/* إعدادات Firebase — مشروع MAS Trading (mas-trading-9dc02، الخطة المجانية) */
+window.MAS_CONFIG = {
+  version: '1.0.0',
+  firebase: {
+    apiKey: "AIzaSyA501kgnSu7q6DEMBTkcKoPUrvSvhLMcV8",
+    authDomain: "mas-trading-9dc02.firebaseapp.com",
+    projectId: "mas-trading-9dc02",
+    storageBucket: "mas-trading-9dc02.firebasestorage.app",
+    messagingSenderId: "1038123864204",
+    appId: "1:1038123864204:web:b6e28a6f5ec60c6adb6ba9"
+  }
+};
+
+/* ===== seed.js ===== */
+/* بيانات البداية: الحملات، الهاشتاجات، القوالب، ومكتبة بوستات جاهزة */
+window.MAS_SEED = {
+  campaigns: [
+    { id: 'temu', name: 'تيمو', color: '#F97316',
+      link: 'https://temu.to/k/pf87lt2x3vm', code: 'rfc444810',
+      notes: 'كود الخصم يتحط في أول سطر أو في أول كومنت. اللينك https كامل.' },
+    { id: 'aliexpress', name: 'علي إكسبريس', color: '#E4322B',
+      link: 'https://rzekl.com/g/1e8d11449460b68a632016525dc3e8/', code: '',
+      notes: 'لينك أفلييت (أدميتاد). كل بوست ياخده في الآخر.' },
+    { id: 'study-pack', name: 'حزمة دراسة الجدوى', color: '#C9A227',
+      link: 'https://payhip.com/b/XV4bi', code: '',
+      notes: 'منتج رقمي للجمهور الخليجي. سعر ولينك في آخر البوست.' },
+    { id: 'rest-books', name: 'كتب المطاعم', color: '#1F7A5A',
+      link: 'https://4641951468871.gumroad.com/l/restaurant-management-accounting-en', code: '',
+      notes: 'النسخة الإنجليزية: إدارة وحسابات المطاعم. العربي على نفس المتجر.' },
+    { id: 'wallpapers', name: 'تطبيق الخلفيات', color: '#3B6FD4',
+      link: 'https://play.google.com/store/apps/details?id=com.mastrading.luxurycarswallpapers', code: '',
+      notes: 'Luxury Cars Wallpapers HD على جوجل بلاي — مجاني.' }
+  ],
+
+  hashtagSets: [
+    { id: 'eg', name: 'مصر', country: 'EG', tags: ['#مصر', '#عروض_مصر', '#تخفيضات_مصر', '#الشحن_مجاني', '#تيمو', '#كود_خصم', '#توفير'] },
+    { id: 'sa', name: 'السعودية', country: 'SA', tags: ['#السعودية', '#الرياض', '#جدة', '#دراسات_جدوى', '#مشاريع_صغيرة', '#ريادة_أعمال', '#مستثمر'] },
+    { id: 'ae', name: 'الإمارات', country: 'AE', tags: ['#الامارات', '#دبي', '#ابوظبي', '#الشارقة', '#دراسات_جدوى', '#مشاريع'] },
+    { id: 'kw', name: 'الكويت', country: 'KW', tags: ['#الكويت', '#عروض_الكويت', '#مشاريع_صغيرة', '#دراسات_جدوى'] },
+    { id: 'qa', name: 'قطر', country: 'QA', tags: ['#قطر', '#الدوحة', '#عروض_قطر', '#مشاريع'] },
+    { id: 'us', name: 'أمريكا', country: 'US', tags: ['#deals', '#onlineshopping', '#temu', '#aliexpress', '#gadgets', '#amazonfinds'] },
+    { id: 'digital', name: 'منتجات رقمية', country: 'ALL', tags: ['#منتجات_رقمية', '#كتب', '#اكسل', '#تطبيقات', '#جوجل_بلاي', '#دراسات_جدوى'] }
+  ],
+
+  templates: [
+    { id: 'tpl-fb', platform: 'facebook', name: 'فيسبوك — بوست بيع',
+      body: '🔥 [العنوان في سطر واحد]\n\n[سطرين عن المشكلة اللي بيحلها]\n\n✅ [ميزة ١]\n✅ [ميزة ٢]\n✅ [ميزة ٣]\n\n📩 التفاصيل والطلب: [اللينك]\n\nاكتب كلمة «مهتم» وأنا أرد عليك.\n\n[كود الخصم لو فيه]',
+      notes: '٣–٥ سطور قصيرة. اللينك في البوست أو أول كومنت. هاشتاجات ٢–٣ بالكتير.' },
+    { id: 'tpl-x', platform: 'x', name: 'إكس — ٢٨٠ حرف',
+      body: '[خطاف قوي في أول ٤٠ حرف]\n\n[فايدة واحدة برقم]\n\n[اللينك]\n\n[٣–٥ هاشتاجات]',
+      notes: 'أقصى طول ٢٨٠ حرف. اللينك بياخد مساحة، فاختصر النص.' },
+    { id: 'tpl-li', platform: 'linkedin', name: 'لينكدإن — بوست مهني',
+      body: '[جملة نتيجة واضحة]\n\n[٢–٣ سطور: المشكلة، الحل، مين المستفيد]\n\n• [نقطة ١]\n• [نقطة ٢]\n• [نقطة ٣]\n\n[سؤال للنقاش]\n\n[اللينك]',
+      notes: 'بدون إيموجي كتير. أول سطرين هما اللي بيظهروا قبل «اقرأ المزيد».' },
+    { id: 'tpl-tt', platform: 'tiktok', name: 'تيك توك — كابشن',
+      body: '[كابشن قصير أقل من ١٠٠ حرف] [اللينك]\n\n[٣–٥ هاشتاجات] #fyp',
+      notes: 'الكابشن مش هو الفيديو. حط اللينك في البايو كمان.' },
+    { id: 'tpl-yt', platform: 'youtube', name: 'يوتيوب — عنوان ووصف',
+      body: 'العنوان (أقل من ٦٠ حرف):\n[عنوان فيه الفايدة والجمهور]\n\nالوصف:\n[سطرين عن الفيديو]\n\nاللينكات:\n[لينك المنتج]\n[لينك المتجر]\n\n[هاشتاجات ٣–٥]',
+      notes: 'العنوان أهم من الوصف. اللينكات في أول سطرين من الوصف.' }
+  ],
+
+
+  /* قاعدة اقتراح الهاشتاجات — قابلة للتحديث من ملف JSON في الإعدادات */
+  tagRules: {
+    byCampaign: {
+      'temu': ['#تيمو', '#كود_خصم', '#عروض', '#الشحن_مجاني', '#توفير', '#تسوق_اونلاين'],
+      'aliexpress': ['#علي_اكسبريس', '#عروض', '#تسوق_اونلاين', '#اكسسوارات', '#شحن_لمصر'],
+      'study-pack': ['#دراسات_جدوى', '#نموذج_مالي', '#ريادة_أعمال', '#مشاريع_صغيرة', '#استثمار'],
+      'rest-books': ['#مطاعم', '#محاسبة', '#كافيه', '#تكاليف_المطاعم', '#ادارة_المطاعم'],
+      'wallpapers': ['#خلفيات', '#عربيات', '#تطبيقات', '#خلفيات_موبايل', '#سيارات']
+    },
+    byCountry: {
+      'EG': ['#مصر', '#القاهرة', '#عروض_مصر'],
+      'SA': ['#السعودية', '#الرياض', '#جدة'],
+      'AE': ['#الامارات', '#دبي', '#ابوظبي'],
+      'KW': ['#الكويت', '#عروض_الكويت'],
+      'QA': ['#قطر', '#الدوحة'],
+      'US': ['#deals', '#onlineshopping', '#gadgets']
+    },
+    byPlatform: {
+      'facebook': [],
+      'x': [],
+      'linkedin': ['#اعمال', '#مشاريع'],
+      'tiktok': ['#fyp', '#foryou'],
+      'youtube': ['#شرح', '#مراجعة']
+    },
+    keywords: [
+      { w: ['تيمو', 'temu'], tags: ['#تيمو', '#كود_خصم', '#عروض'] },
+      { w: ['علي اكسبريس', 'علي إكسبريس', 'aliexpress'], tags: ['#علي_اكسبريس', '#تسوق_اونلاين'] },
+      { w: ['دراسة', 'دراسات', 'جدوى'], tags: ['#دراسات_جدوى', '#نموذج_مالي'] },
+      { w: ['كتاب', 'كتب'], tags: ['#كتب', '#قراءة'] },
+      { w: ['مطعم', 'مطاعم', 'كافيه'], tags: ['#مطاعم', '#كافيه'] },
+      { w: ['تطبيق', 'خلفيات'], tags: ['#تطبيقات', '#جوجل_بلاي'] },
+      { w: ['اكسل', 'excel'], tags: ['#اكسل', '#محاسبة'] }
+    ],
+    max: 8,
+    min: 3
+  },
+
+  posts: [
+    { id: 'p-temu-fb', text: '🛒 بقالك فترة بتفكر تشتري حاجات للبيت ومأجل؟\n\nتيمو عندهم عروض على الأدوات المنزلية والإلكترونيات بأسعار أقل من نص السعر، والشحن بيوصل مصر.\n\n✅ كود خصم إضافي على أول طلب\n✅ شحن مجاني على أغلب المنتجات\n✅ استرجاع خلال ٩٠ يوم\n\nالكود: rfc444810\nاللينك: https://temu.to/k/pf87lt2x3vm',
+      platforms: ['facebook'], campaignId: 'temu', tags: ['#مصر', '#عروض_مصر', '#كود_خصم'], status: 'draft', scheduledAt: '', link: 'https://temu.to/k/pf87lt2x3vm', notes: 'ينشر في جروبات التوفير المصرية.' },
+    { id: 'p-temu-x', text: 'كود خصم تيمو شغال دلوقتي: rfc444810\n\nالشحن مجاني على أغلب الطلبات والاسترجاع ٩٠ يوم.\n\nhttps://temu.to/k/pf87lt2x3vm',
+      platforms: ['x'], campaignId: 'temu', tags: ['#عروض', '#كود_خصم', '#تيمو'], status: 'draft', scheduledAt: '', link: 'https://temu.to/k/pf87lt2x3vm', notes: '' },
+    { id: 'p-ali-fb', text: '📦 بتدور على قطعة غيار أو إكسسوار مش لاقيه في مصر؟\n\nعلي إكسبريس فيه أكتر من ١٠٠ مليون منتج، والأسعار بتبدأ من ٢٠ جنيه.\n\n✅ شحن لمصر\n✅ حماية المشتري\n✅ تقييمات حقيقية للبائع\n\nاللينك: https://rzekl.com/g/1e8d11449460b68a632016525dc3e8/',
+      platforms: ['facebook'], campaignId: 'aliexpress', tags: ['#مصر', '#عروض_مصر', '#الشحن_مجاني'], status: 'draft', scheduledAt: '', link: 'https://rzekl.com/g/1e8d11449460b68a632016525dc3e8/', notes: 'لينك أفلييت — متغيرش.' },
+    { id: 'p-study-li', text: 'قبل ما تحط مليون ريال في مشروع مطعم، محتاج تعرف رقمين: نقطة التعادل، وفترة الاسترداد.\n\nحزمة دراسة الجدوى بتطلعلك الاتنين في ملف واحد: نموذج مالي ٥ سنين، تحليل سوق، وتكاليف تشغيل واقعية للسوق السعودي.\n\n• جاهزة للتقديم على تمويل\n• قابلة للتعديل بالكامل\n• بالعربي\n\nاللينك: https://payhip.com/b/XV4bi',
+      platforms: ['linkedin'], campaignId: 'study-pack', tags: ['#دراسات_جدوى', '#السعودية', '#ريادة_أعمال'], status: 'draft', scheduledAt: '', link: 'https://payhip.com/b/XV4bi', notes: '' },
+    { id: 'p-study-x', text: 'دراسة جدوى جاهزة بمليون ريال؟ لأ.\n\nاللي محتاجه: نموذج مالي ٥ سنين + نقطة تعادل + تكاليف تشغيل حقيقية.\n\nhttps://payhip.com/b/XV4bi',
+      platforms: ['x'], campaignId: 'study-pack', tags: ['#دراسات_جدوى', '#السعودية'], status: 'draft', scheduledAt: '', link: 'https://payhip.com/b/XV4bi', notes: '' },
+    { id: 'p-rest-li', text: 'أغلب المطاعم مش بتخسر لأن الأكل وحش. بتخسر لأن محدش عارف رقم التكلفة الحقيقي للطبق.\n\nكتاب إدارة وحسابات المطاعم بيشرح:\n\n• تسعير الطبق على تكلفة فعلية\n• جرد يومي وأسبوعي\n• تقارير مبيعات وهالك\n• رقابة على الكاشير\n\nالنسخة الإنجليزية: https://4641951468871.gumroad.com/l/restaurant-management-accounting-en',
+      platforms: ['linkedin'], campaignId: 'rest-books', tags: ['#مطاعم', '#محاسبة', '#السعودية'], status: 'draft', scheduledAt: '', link: 'https://4641951468871.gumroad.com/l/restaurant-management-accounting-en', notes: 'النسخة العربية على نفس متجر جمرود.' },
+    { id: 'p-rest-fb', text: '🍽️ عندك مطعم أو كافيه ومش عارف ليه الأرباح قليلة؟\n\nالمشكلة غالبًا في الحسابات مش في الأكل. كتاب إدارة وحسابات المطاعم فيه طريقة تسعير كل طبق وجرد يومي وتقارير جاهزة.\n\nاللينك: https://4641951468871.gumroad.com/l/restaurant-management-accounting-en',
+      platforms: ['facebook'], campaignId: 'rest-books', tags: ['#مطاعم', '#مصر', '#مشاريع_صغيرة'], status: 'draft', scheduledAt: '', link: 'https://4641951468871.gumroad.com/l/restaurant-management-accounting-en', notes: '' },
+    { id: 'p-wall-fb', text: '🚗 خلفيات عربيات بجودة عالية لموبايلك — مجانًا.\n\nالتطبيق فيه سيارات رياضية وكلاسيك وموتوسيكلات، وكل خلفية متظبطة على مقاس الشاشة.\n\nاللينك: https://play.google.com/store/apps/details?id=com.mastrading.luxurycarswallpapers',
+      platforms: ['facebook'], campaignId: 'wallpapers', tags: ['#تطبيقات', '#خلفيات', '#عربيات'], status: 'draft', scheduledAt: '', link: 'https://play.google.com/store/apps/details?id=com.mastrading.luxurycarswallpapers', notes: '' },
+    { id: 'p-wall-tt', text: 'خلفيات عربيات مجانية لموبايلك 🚗 [اللينك في البايو]\n\n#خلفيات #عربيات #تطبيقات #fyp',
+      platforms: ['tiktok'], campaignId: 'wallpapers', tags: [], status: 'draft', scheduledAt: '', link: 'https://play.google.com/store/apps/details?id=com.mastrading.luxurycarswallpapers', notes: 'فيديو ١٥ ثانية بيعرض الخلفيات.' },
+    { id: 'p-wall-x', text: 'خلفيات عربيات HD لموبايلك، مجانًا ومن غير إعلانات مزعجة.\n\nhttps://play.google.com/store/apps/details?id=com.mastrading.luxurycarswallpapers',
+      platforms: ['x'], campaignId: 'wallpapers', tags: ['#خلفيات', '#عربيات'], status: 'draft', scheduledAt: '', link: 'https://play.google.com/store/apps/details?id=com.mastrading.luxurycarswallpapers', notes: '' }
+  ],
+
+  links: [
+    { id: 'l-1', title: 'متجر جمرود — MAS Trading', url: 'https://4641951468871.gumroad.com/', campaignId: 'rest-books', notes: 'كل الكتب والمنتجات الرقمية' },
+    { id: 'l-2', title: 'متجر باي هب — MAS Trading', url: 'https://payhip.com/MASTrading', campaignId: 'study-pack', notes: '' },
+    { id: 'l-3', title: 'صفحة الأفلييت في جمرود', url: 'https://4641951468871.gumroad.com/affiliates', campaignId: '', notes: 'عمولة ٧٠٪ على كل المنتجات' }
+  ]
+};
+
+/* ===== core.js ===== */
+/* النواة: الحالة، التخزين المحلي، المزامنة مع Firebase */
+(function () {
+  const KEY = 'mas_pm_state_v1';
+
+  const PLATFORMS = [
+    { id: 'facebook', name: 'فيسبوك', short: 'فيسبوك' },
+    { id: 'x', name: 'إكس', short: 'إكس' },
+    { id: 'linkedin', name: 'لينكدإن', short: 'لينكدإن' },
+    { id: 'tiktok', name: 'تيك توك', short: 'تيك توك' },
+    { id: 'youtube', name: 'يوتيوب', short: 'يوتيوب' }
+  ];
+
+  const STATUSES = [
+    { id: 'draft', name: 'مسودة' },
+    { id: 'scheduled', name: 'مجدول' },
+    { id: 'published', name: 'منشور' },
+    { id: 'rejected', name: 'مرفوض' }
+  ];
+
+  const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const AR_DAYS_SHORT = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+
+  const uid = (p) => (p || 'id') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const dateKey = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+  function parseLocal(s) {
+    if (!s) return null;
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function fmtDate(s, withTime) {
+    const d = parseLocal(s);
+    if (!d) return '';
+    let out = d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    if (withTime) out += ' — ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return out;
+  }
+
+  function relTime(s) {
+    const d = parseLocal(s);
+    if (!d) return '';
+    const diff = d.getTime() - Date.now();
+    const day = 86400000;
+    if (Math.abs(diff) < 3600000) return diff > 0 ? 'بعد قليل' : 'من شوية';
+    if (diff > 0 && diff < day) return 'بعد ' + Math.round(diff / 3600000) + ' ساعة';
+    if (diff < 0 && -diff < day) return 'من ' + Math.round(-diff / 3600000) + ' ساعة';
+    return Math.round(diff / day) + ' يوم';
+  }
+
+  const platformName = (id) => (PLATFORMS.find((p) => p.id === id) || { name: id }).name;
+  const statusName = (id) => (STATUSES.find((s) => s.id === id) || { name: id }).name;
+
+  /* ---------- الحالة ---------- */
+  function blankState() {
+    return {
+      posts: [], campaigns: [], hashtagSets: [], templates: [], links: [],
+      tagRules: null, updatedAt: 0, seeded: false
+    };
+  }
+
+  function seedState() {
+    const s = blankState();
+    const seed = window.MAS_SEED || { posts: [], campaigns: [], hashtagSets: [], templates: [], links: [] };
+    const now = Date.now();
+    s.campaigns = JSON.parse(JSON.stringify(seed.campaigns));
+    s.hashtagSets = JSON.parse(JSON.stringify(seed.hashtagSets));
+    s.templates = JSON.parse(JSON.stringify(seed.templates));
+    s.links = JSON.parse(JSON.stringify(seed.links));
+    s.posts = (seed.posts || []).map((p, i) => Object.assign({
+      createdAt: now - (i + 1) * 60000, updatedAt: now, author: 'MAS Trading', publishedAt: '', notes: ''
+    }, p));
+    s.seeded = true;
+    s.updatedAt = 0;
+    return s;
+  }
+
+  const DEFAULT_KINDS = ['campaigns', 'hashtagSets', 'templates', 'posts'];
+
+  function mergeDefaults(state) {
+    const seed = window.MAS_SEED || {};
+    state.removed = state.removed || {};
+    DEFAULT_KINDS.forEach(function (kind) {
+      const base = seed[kind] || [];
+      const removed = state.removed[kind] || [];
+      if (!state[kind]) state[kind] = [];
+      const have = {};
+      state[kind].forEach(function (x) { have[x.id] = 1; });
+      base.forEach(function (item) {
+        if (have[item.id] || removed.indexOf(item.id) > -1) return;
+        const copy = JSON.parse(JSON.stringify(item));
+        if (kind === 'posts') {
+          copy.createdAt = copy.createdAt || Date.now();
+          copy.updatedAt = copy.updatedAt || Date.now();
+          copy.author = copy.author || 'MAS Trading';
+          copy.publishedAt = copy.publishedAt || '';
+          copy.notes = copy.notes || '';
+        }
+        state[kind].push(copy);
+      });
+    });
+    return state;
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const base = blankState();
+        for (const k of Object.keys(base)) if (parsed[k] === undefined) parsed[k] = base[k];
+        return parsed;
+      }
+    } catch (e) { /* تجاهل */ }
+    return seedState();
+  }
+
+  const State = {
+    data: null,
+    init() {
+      this.data = mergeDefaults(load());
+      if (this.data.updatedAt) { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) {} }
+      return this.data;
+    },
+    persist() {
+      this.data.updatedAt = Date.now();
+      try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { console.warn('localStorage', e); }
+      if (window.Cloud) window.Cloud.schedule();
+    },
+    replace(next) {
+      this.data = mergeDefaults(next);
+      try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch (e) {}
+    },
+    post(id) { return this.data.posts.find((p) => p.id === id) || null; },
+    campaign(id) { return this.data.campaigns.find((c) => c.id === id) || null; },
+    campaignName(id) { const c = this.campaign(id); return c ? c.name : ''; }
+  };
+
+  /* ---------- النص النهائي ---------- */
+  function finalText(p) {
+    const parts = [];
+    if (p.text) parts.push(p.text.trim());
+    const tags = (p.tags || []).filter(Boolean);
+    if (tags.length) parts.push(tags.join(' '));
+    if (p.link) parts.push(p.link.trim());
+    return parts.join('\n\n');
+  }
+
+  /* ---------- اقتراح الهاشتاجات ---------- */
+  const RULES_KEY = 'mas_pm_tagrules_v1';
+  let cloudRules = null;
+  try { cloudRules = JSON.parse(localStorage.getItem(RULES_KEY) || 'null'); } catch (e) { cloudRules = null; }
+
+  function setCloudRules(r) {
+    if (!r || !r.byCampaign) return false;
+    cloudRules = r;
+    try { localStorage.setItem(RULES_KEY, JSON.stringify(r)); } catch (e) {}
+    return true;
+  }
+
+  function tagRules(state) {
+    const fromState = state && state.tagRules;
+    if (fromState && fromState.byCampaign) return fromState;
+    if (cloudRules && cloudRules.byCampaign) return cloudRules;
+    return (window.MAS_SEED && window.MAS_SEED.tagRules) || { byCampaign: {}, byCountry: {}, byPlatform: {}, keywords: [], min: 3, max: 8 };
+  }
+
+  function suggestTags(state, opts) {
+    const rules = tagRules(state);
+    opts = opts || {};
+    const out = [];
+    const push = function (t) { if (t && out.indexOf(t) === -1) out.push(t); };
+    const text = String(opts.text || '').toLowerCase();
+
+    ((rules.byCampaign || {})[opts.campaignId] || []).forEach(push);
+    (opts.platforms || []).forEach(function (pl) {
+      ((rules.byPlatform || {})[pl] || []).forEach(push);
+    });
+    ((rules.byCountry || {})[opts.country] || []).forEach(push);
+    (rules.keywords || []).forEach(function (k) {
+      const hit = (k.w || []).some(function (w) { return text.indexOf(String(w).toLowerCase()) > -1; });
+      if (hit) (k.tags || []).forEach(push);
+    });
+
+    const min = rules.min || 3;
+    const max = rules.max || 8;
+    if (out.length < min) {
+      const set = (state.hashtagSets || []).find(function (s2) { return s2.country === opts.country; });
+      if (set) set.tags.forEach(push);
+    }
+    return out.slice(0, max);
+  }
+
+  /* ---------- ضغط الصور ---------- */
+  function compressImage(file, maxBytes) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          let scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+          let quality = 0.82;
+          let out = '';
+          for (let i = 0; i < 10; i++) {
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0A1B33';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            out = canvas.toDataURL('image/jpeg', quality);
+            if (out.length * 0.75 <= maxBytes) break;
+            if (quality > 0.45) quality = Math.max(0.45, quality - 0.12);
+            else scale *= 0.78;
+          }
+          resolve(out);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- التوست ---------- */
+  let toastTimer = null;
+  function toast(msg, isErr) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, 2200);
+  }
+
+  /* ---------- النسخ ---------- */
+  async function copyText(text, okMsg) {
+    const value = String(text == null ? '' : text);
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      toast(okMsg || 'اتنسخ');
+    } catch (e) {
+      toast('النسخ محتاج إذن من المتصفح — اضغط مطوّل على النص وانسخه', true);
+    }
+  }
+
+  /* ---------- Firebase ---------- */
+  const Cloud = {
+    ready: false, user: null, db: null, api: null, error: '', pushing: false, timer: null,
+
+    async init() {
+      const cfg = (window.MAS_CONFIG || {}).firebase;
+      if (!cfg || !cfg.apiKey) { this.setChip(); return; }
+      try {
+        const V = '10.12.5';
+        const [appMod, authMod, dbMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore.js')
+        ]);
+        const app = appMod.initializeApp(cfg);
+        this.authMod = authMod;
+        this.auth = authMod.getAuth(app);
+        this.db = dbMod.getFirestore(app);
+        this.api = dbMod;
+        this.ready = true;
+        authMod.onAuthStateChanged(this.auth, async (user) => {
+          this.user = user;
+          this.setChip();
+          if (user) {
+            await this.pull();
+            window.App && window.App.renderAll();
+          }
+        });
+      } catch (e) {
+        this.error = String(e && e.message || e);
+        console.warn('Firebase غير متاح', e);
+        this.setChip();
+      }
+    },
+
+    docRef() {
+      return this.api.doc(this.db, 'users', this.user.uid, 'app', 'state');
+    },
+
+    async pull() {
+      if (!this.ready || !this.user) return;
+      try {
+        const snap = await this.api.getDoc(this.docRef());
+        if (snap.exists()) {
+          const remote = snap.data();
+          const local = State.data;
+          if ((remote.updatedAt || 0) > (local.updatedAt || 0) && remote.payload) {
+            const parsed = JSON.parse(remote.payload);
+            State.replace(parsed);
+            toast('تم تحميل أحدث نسخة من السحابة');
+          } else {
+            await this.push(true);
+          }
+        } else {
+          await this.push(true);
+        }
+        this.setChip();
+        const media = await this.loadMedia();
+        let changed = false;
+        State.data.campaigns.forEach(function (c) {
+          if (media[c.id] && media[c.id] !== c.image) { c.image = media[c.id]; changed = true; }
+        });
+        if (changed) { try { localStorage.setItem(KEY, JSON.stringify(State.data)); } catch (e) {} }
+      } catch (e) {
+        console.warn('pull', e);
+        this.error = String(e && e.message || e);
+        this.setChip();
+      }
+    },
+
+    schedule() {
+      if (!this.ready || !this.user) return;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.push(), 1200);
+    },
+
+    async push(silent) {
+      if (!this.ready || !this.user) return;
+      if (this.pushing) { this.schedule(); return; }
+      this.pushing = true;
+      try {
+        State.data.updatedAt = Date.now();
+        await this.api.setDoc(this.docRef(), {
+          payload: JSON.stringify(State.data),
+          updatedAt: State.data.updatedAt || Date.now(),
+          email: this.user.email || '',
+          app: 'mas-post-manager'
+        });
+        this.error = '';
+        if (!silent) this.setChip();
+      } catch (e) {
+        console.warn('push', e);
+        this.error = String(e && e.message || e);
+        this.setChip();
+      } finally {
+        this.pushing = false;
+      }
+    },
+
+    async saveMedia(id, dataUrl) {
+      if (!this.ready || !this.user) return;
+      try {
+        await this.api.setDoc(this.api.doc(this.db, 'users', this.user.uid, 'media', id), { dataUrl: dataUrl, updatedAt: Date.now() });
+      } catch (e) { console.warn('media', e); }
+    },
+
+    async pullTagRules() {
+      if (!this.ready) return;
+      try {
+        const snap = await this.api.getDoc(this.api.doc(this.db, 'public', 'tagRules'));
+        if (snap.exists()) {
+          const v = snap.data();
+          const rules = v && v.rules ? v.rules : v;
+          if (setCloudRules(rules)) {
+            window.App && window.App.refresh && window.App.refresh();
+          }
+        }
+      } catch (e) { /* القاعدة المدمجة كفاية أوفلاين */ }
+    },
+
+    async loadMedia() {
+      if (!this.ready || !this.user) return {};
+      try {
+        const snap = await this.api.getDocs(this.api.collection(this.db, 'users', this.user.uid, 'media'));
+        const out = {};
+        snap.forEach(function (d) { const v = d.data(); if (v && v.dataUrl) out[d.id] = v.dataUrl; });
+        return out;
+      } catch (e) { console.warn('loadMedia', e); return {}; }
+    },
+
+    async signIn(email, password) {
+      const m = this.authMod;
+      await m.signInWithEmailAndPassword(this.auth, email, password);
+    },
+    async signUp(email, password) {
+      const m = this.authMod;
+      await m.createUserWithEmailAndPassword(this.auth, email, password);
+    },
+    async signOut() { await this.authMod.signOut(this.auth); },
+    async reset(email) { await this.authMod.sendPasswordResetEmail(this.auth, email); },
+
+    setChip() {
+      const el = document.getElementById('syncChip');
+      if (!el) return;
+      if (!this.ready) { el.className = 'chip chip-off'; el.textContent = 'بدون سحابة'; el.title = 'Firebase مش متاح'; return; }
+      if (!this.user) { el.className = 'chip chip-local'; el.textContent = 'محلي'; el.title = 'سجّل الدخول من الإعدادات عشان البيانات تتزامن'; return; }
+      if (this.error) { el.className = 'chip chip-off'; el.textContent = 'خطأ مزامنة'; el.title = this.error; return; }
+      el.className = 'chip chip-synced'; el.textContent = 'متزامن'; el.title = this.user.email || '';
+    }
+  };
+
+  window.MAS = {
+    PLATFORMS, STATUSES, AR_MONTHS, AR_DAYS, AR_DAYS_SHORT,
+    uid, esc, dateKey, parseLocal, fmtDate, relTime, platformName, statusName,
+    State, finalText, toast, copyText, Cloud, mergeDefaults, compressImage, suggestTags, tagRules, setCloudRules
+  };
+})();
+
+/* ===== views1.js ===== */
+/* الواجهات: الرئيسية، بوست جديد، المكتبة */
+(function () {
+  const M = window.MAS;
+  const { esc, fmtDate, relTime, platformName, statusName, State, finalText } = M;
+  const Views = window.Views || (window.Views = {});
+
+  function statusBadge(s) { return '<span class="badge b-' + s + '">' + statusName(s) + '</span>'; }
+
+  function postCard(p) {
+    const plats = (p.platforms || []).map((id) => '<span class="tag">' + esc(platformName(id)) + '</span>').join('');
+    const camp = State.campaignName(p.campaignId);
+    const when = p.status === 'scheduled' && p.scheduledAt
+      ? '<span class="tag">📅 ' + esc(fmtDate(p.scheduledAt, true)) + '</span>'
+      : (p.status === 'published' && p.publishedAt ? '<span class="tag">✅ ' + esc(fmtDate(p.publishedAt, true)) + '</span>' : '');
+    const body = finalText(p);
+    const opts = M.STATUSES.map((s) => '<option value="' + s.id + '"' + (s.id === p.status ? ' selected' : '') + '>' + s.name + '</option>').join('');
+    return '' +
+      '<article class="post" data-id="' + esc(p.id) + '">' +
+        '<div class="post-top">' + statusBadge(p.status) + plats + (camp ? '<span class="tag">🎯 ' + esc(camp) + '</span>' : '') + when + '</div>' +
+        '<div class="post-text" data-act="expand" data-id="' + esc(p.id) + '">' + esc(body) + '</div>' +
+        '<div class="post-meta">' +
+          '<span>' + esc(fmtDate(p.updatedAt || p.createdAt, true)) + '</span>' +
+          (p.author ? '<span>· ' + esc(p.author) + '</span>' : '') +
+          (p.notes ? '<span>· ' + esc(p.notes) + '</span>' : '') +
+        '</div>' +
+        '<div class="post-actions">' +
+          '<button class="btn btn-sm btn-gold" type="button" data-act="copy" data-id="' + esc(p.id) + '">نسخ النص</button>' +
+          '<button class="btn btn-sm" type="button" data-act="edit" data-id="' + esc(p.id) + '">تعديل</button>' +
+          '<button class="btn btn-sm" type="button" data-act="dup" data-id="' + esc(p.id) + '">تكرار</button>' +
+          '<select class="btn btn-sm" data-act="setstatus" data-id="' + esc(p.id) + '" style="padding:6px 10px">' + opts + '</select>' +
+          '<button class="btn btn-sm btn-danger" type="button" data-act="del" data-id="' + esc(p.id) + '">حذف</button>' +
+        '</div>' +
+      '</article>';
+  }
+
+  Views.postCard = postCard;
+
+  /* ---------------- الرئيسية ---------------- */
+  Views.home = function () {
+    const d = State.data;
+    const count = (s) => d.posts.filter((p) => p.status === s).length;
+    const now = Date.now();
+    const upcoming = d.posts
+      .filter((p) => p.status === 'scheduled' && p.scheduledAt && M.parseLocal(p.scheduledAt))
+      .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+      .filter((p) => new Date(p.scheduledAt).getTime() > now - 86400000)
+      .slice(0, 5);
+    const ready = d.posts.filter((p) => p.status === 'draft').slice(0, 3);
+
+    const camp = d.campaigns.map((c) =>
+      '<div class="item"><div class="camp-color" style="background:' + esc(c.color || '#C9A227') + '"></div>' +
+      '<div class="item-main"><div class="item-title">' + esc(c.name) + '</div>' +
+      '<div class="item-sub">' + esc(c.link || 'بدون لينك') + '</div></div>' +
+      '<button class="btn btn-sm" type="button" data-act="copy-camp" data-id="' + esc(c.id) + '">نسخ اللينك</button></div>'
+    ).join('');
+
+    return '' +
+      '<div class="grid grid-4">' +
+        '<div class="stat s-draft"><b>' + count('draft') + '</b><span>مسودة</span></div>' +
+        '<div class="stat s-sched"><b>' + count('scheduled') + '</b><span>مجدول</span></div>' +
+        '<div class="stat s-pub"><b>' + count('published') + '</b><span>منشور</span></div>' +
+        '<div class="stat s-rej"><b>' + count('rejected') + '</b><span>مرفوض</span></div>' +
+      '</div>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-gold" type="button" data-act="go" data-view="new">+ بوست جديد</button>' +
+        '<button class="btn" type="button" data-act="go" data-view="library">المكتبة (' + d.posts.length + ')</button>' +
+        '<button class="btn" type="button" data-act="go" data-view="calendar">التقويم</button>' +
+      '</div>' +
+      '<h2 class="sec">الجاي في التقويم <span class="count">' + upcoming.length + '</span></h2>' +
+      (upcoming.length
+        ? '<div class="list">' + upcoming.map((p) =>
+            '<div class="item"><div class="item-main"><div class="item-title">' + esc((p.text || '').slice(0, 60)) + '</div>' +
+            '<div class="item-sub">' + esc(fmtDate(p.scheduledAt, true)) + ' · ' + esc((p.platforms || []).map(platformName).join('، ')) + '</div></div>' +
+            '<button class="btn btn-sm btn-gold" type="button" data-act="copy" data-id="' + esc(p.id) + '">نسخ</button></div>'
+          ).join('') + '</div>'
+        : '<div class="empty">مفيش بوستات مجدولة. جدول بوست من المكتبة أو من «بوست جديد».</div>') +
+      '<h2 class="sec">مسودات جاهزة <span class="count">' + ready.length + '</span></h2>' +
+      (ready.length ? ready.map(postCard).join('') : '<div class="empty">مفيش مسودات.</div>') +
+      '<h2 class="sec">حملاتنا</h2>' +
+      '<div class="list">' + camp + '</div>';
+  };
+
+  /* ---------------- بوست جديد ---------------- */
+  Views.compose = function () {
+    const editId = window.App && window.App.ui.editingId;
+    const p = editId ? State.post(editId) : null;
+    const val = (k, dflt) => esc(p && p[k] != null ? p[k] : (dflt || ''));
+    const plats = (p && p.platforms) || [];
+    const campOpts = '<option value="">— بدون حملة —</option>' + State.data.campaigns.map((c) =>
+      '<option value="' + esc(c.id) + '"' + (p && p.campaignId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+    const setOpts = State.data.hashtagSets.map((s) =>
+      '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + s.tags.length + ')</option>').join('');
+    const stOpts = M.STATUSES.map((s) =>
+      '<option value="' + s.id + '"' + (p && p.status === s.id ? ' selected' : '') + '>' + s.name + '</option>').join('');
+    const seen = [];
+    const countryList = [];
+    State.data.hashtagSets.forEach((hs) => {
+      if (hs.country && seen.indexOf(hs.country) === -1) { seen.push(hs.country); countryList.push({ code: hs.country, name: hs.name }); }
+    });
+    const curCountry = (window.App && window.App.ui.country) || 'EG';
+    const countryOpts = countryList.map((c) =>
+      '<option value="' + esc(c.code) + '"' + (c.code === curCountry ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+    const tplOpts = '<option value="">— اختر قالب —</option>' + State.data.templates.map((t) =>
+      '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>').join('');
+
+    return '' +
+      '<h2 class="sec">' + (p ? 'تعديل بوست' : 'بوست جديد') + '</h2>' +
+      '<div class="card">' +
+        '<div class="field"><label>نص البوست</label>' +
+          '<textarea id="fText" placeholder="اكتب البوست هنا...">' + val('text') + '</textarea>' +
+          '<div class="counter" id="charCount">0 حرف</div>' +
+        '</div>' +
+        '<div class="field"><label>المنصات</label><div class="chips" id="fPlatforms">' +
+          M.PLATFORMS.map((pl) => '<button type="button" class="pick' + (plats.indexOf(pl.id) > -1 ? ' on' : '') + '" data-pf="' + pl.id + '">' + pl.name + '</button>').join('') +
+        '</div></div>' +
+        '<div class="row two">' +
+          '<div class="field"><label>الحملة</label><select id="fCampaign">' + campOpts + '</select></div>' +
+          '<div class="field"><label>الحالة</label><select id="fStatus">' + stOpts + '</select></div>' +
+        '</div>' +
+        '<div class="row two">' +
+          '<div class="field"><label>موعد النشر</label><input type="datetime-local" id="fSched" value="' + val('scheduledAt') + '"></div>' +
+          '<div class="field"><label>لينك البوست</label><input type="url" id="fLink" dir="ltr" placeholder="https://" value="' + val('link') + '"></div>' +
+        '</div>' +
+        '<div class="row two">' +
+          '<div class="field"><label>إضافة هاشتاجات من مجموعة</label><select id="fHashSet">' + setOpts + '</select></div>' +
+          '<div class="field"><label>قالب جاهز</label><select id="fTemplate">' + tplOpts + '</select></div>' +
+        '</div>' +
+        '<div class="row two">' +
+          '<div class="field"><label>البلد</label><select id="fCountry">' + countryOpts + '</select></div>' +
+          '<div class="field"><label>هاشتاجات البوست (مسافة بين كل واحد)</label>' +
+            '<input type="text" id="fTags" dir="ltr" placeholder="#مصر #عروض" value="' + esc((p && p.tags || []).join(' ')) + '"></div>' +
+        '</div>' +
+        '<div class="field"><label>اقتراح تلقائي (من موضوع البوست + البلد + المنصة)</label>' +
+          '<div class="tags-cloud" id="suggestTags"></div>' +
+          '<div class="btn-row" style="margin-top:8px">' +
+            '<button class="btn btn-sm btn-gold" type="button" data-act="use-suggested">استخدم المقترحة</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="field"><label>ملاحظات (اختياري)</label>' +
+          '<input type="text" id="fNotes" value="' + val('notes') + '"></div>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-gold" type="button" data-act="save" data-status="draft">حفظ كمسودة</button>' +
+          '<button class="btn" type="button" data-act="save" data-status="scheduled">جدولة</button>' +
+          '<button class="btn" type="button" data-act="save" data-status="published">تم النشر</button>' +
+          '<button class="btn btn-ghost" type="button" data-act="copy-preview">نسخ النص النهائي</button>' +
+          (p ? '<button class="btn btn-ghost" type="button" data-act="cancel-edit">إلغاء</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="preview"><div class="note" style="margin-bottom:6px">النص النهائي اللي هينشر:</div>' +
+        '<div class="pv-text" id="pvText"></div></div>';
+  };
+
+  /* ---------------- المكتبة ---------------- */
+  Views.library = function () {
+    const f = window.App.ui.filters;
+    const statusSeg = [{ id: '', name: 'الكل' }].concat(M.STATUSES).map((s) =>
+      '<button type="button" data-act="filter-status" data-status="' + s.id + '" class="' + (f.status === s.id ? 'on' : '') + '">' + s.name + '</button>').join('');
+    const platSeg = [{ id: '', name: 'كل المنصات' }].concat(M.PLATFORMS).map((p) =>
+      '<button type="button" data-act="filter-platform" data-platform="' + p.id + '" class="' + (f.platform === p.id ? 'on' : '') + '">' + p.name + '</button>').join('');
+    const campOpts = '<option value="">كل الحملات</option>' + State.data.campaigns.map((c) =>
+      '<option value="' + esc(c.id) + '"' + (f.campaign === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+
+    return '' +
+      '<h2 class="sec">المكتبة <span class="count" id="libCount"></span></h2>' +
+      '<div class="card">' +
+        '<div class="field"><input type="text" id="libSearch" placeholder="ابحث في نص البوستات..." value="' + esc(f.q) + '"></div>' +
+        '<div class="seg">' + statusSeg + '</div>' +
+        '<div class="seg">' + platSeg + '</div>' +
+        '<div class="field" style="margin-bottom:0"><select id="libCampaign">' + campOpts + '</select></div>' +
+      '</div>' +
+      '<div id="libList" style="margin-top:12px"></div>';
+  };
+
+  Views.libraryList = function () {
+    const f = window.App.ui.filters;
+    const q = (f.q || '').trim().toLowerCase();
+    let list = State.data.posts.slice();
+    if (f.status) list = list.filter((p) => p.status === f.status);
+    if (f.platform) list = list.filter((p) => (p.platforms || []).indexOf(f.platform) > -1);
+    if (f.campaign) list = list.filter((p) => p.campaignId === f.campaign);
+    if (q) list = list.filter((p) => (finalText(p) + ' ' + (p.notes || '')).toLowerCase().indexOf(q) > -1);
+    list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+    const cnt = document.getElementById('libCount');
+    if (cnt) cnt.textContent = list.length + ' من ' + State.data.posts.length;
+    if (!list.length) return '<div class="empty">مفيش نتايج. غيّر الفلتر أو اكتب بوست جديد.</div>';
+    return list.map(postCard).join('');
+  };
+
+  /* ---------------- التقويم ---------------- */
+  Views.calendar = function () {
+    const ui = window.App.ui;
+    const base = new Date(ui.calYear, ui.calMonth, 1);
+    const first = new Date(base);
+    first.setDate(1 - first.getDay());
+    const byDay = {};
+    State.data.posts.forEach((p) => {
+      if (p.status !== 'scheduled' && p.status !== 'published') return;
+      const d = M.parseLocal(p.scheduledAt) || M.parseLocal(p.publishedAt);
+      if (!d) return;
+      const k = M.dateKey(d);
+      (byDay[k] = byDay[k] || []).push(p);
+    });
+    let cells = '';
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(first);
+      d.setDate(first.getDate() + i);
+      const k = M.dateKey(d);
+      const items = byDay[k] || [];
+      const out = d.getMonth() !== ui.calMonth ? ' out' : '';
+      const today = k === M.dateKey(new Date()) ? ' today' : '';
+      const sel = k === ui.calDay ? ' sel' : '';
+      const dots = items.slice(0, 4).map((p) => '<span class="dot ' + (p.status === 'published' ? 'pub' : p.status === 'rejected' ? 'rej' : p.status === 'draft' ? 'draft' : '') + '"></span>').join('');
+      cells += '<button type="button" class="cal-day' + out + today + sel + '" data-act="cal-day" data-day="' + k + '"><span class="n">' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+    }
+    const dayList = (byDay[ui.calDay] || []).sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)));
+    const dayPosts = dayList.length
+      ? dayList.map(postCard).join('')
+      : '<div class="empty">مفيش بوستات في اليوم ده.</div>';
+
+    return '' +
+      '<div class="cal-head">' +
+        '<button class="btn btn-sm" type="button" data-act="cal-prev">‹ السابق</button>' +
+        '<div class="cal-title">' + M.AR_MONTHS[ui.calMonth] + ' ' + ui.calYear + '</div>' +
+        '<button class="btn btn-sm" type="button" data-act="cal-next">التالي ›</button>' +
+      '</div>' +
+      '<div class="cal-grid">' +
+        M.AR_DAYS_SHORT.map((d) => '<div class="cal-dow">' + d + '</div>').join('') + cells +
+      '</div>' +
+      '<h2 class="sec">' + esc(fmtDate(ui.calDay)) + ' <span class="count">' + dayList.length + '</span></h2>' +
+      dayPosts;
+  };
+})();
+
+/* ===== views2.js ===== */
+/* الواجهات: القوالب، الهاشتاجات، الحملات، الأرشيف، الإعدادات */
+(function () {
+  const M = window.MAS;
+  const { esc, State } = M;
+  const Views = window.Views || (window.Views = {});
+
+  /* ---------------- القوالب ---------------- */
+  Views.templates = function () {
+    return '<h2 class="sec">قوالب لكل منصة</h2>' +
+      '<p class="lead">اضغط «استخدم القالب» يفتحلك بوست جديد بالنص جاهز للتعديل.</p>' +
+      State.data.templates.map((t) =>
+        '<div class="card">' +
+          '<div class="card-head"><div><h3 class="card-title">' + esc(t.name) + '</h3>' +
+          '<p class="card-sub">' + esc(M.platformName(t.platform)) + '</p></div>' +
+          '<button class="btn btn-sm btn-gold" type="button" data-act="use-tpl" data-id="' + esc(t.id) + '">استخدم القالب</button></div>' +
+          '<div class="tpl">' + esc(t.body) + '</div>' +
+          (t.notes ? '<p class="note" style="margin-top:8px">💡 ' + esc(t.notes) + '</p>' : '') +
+        '</div>'
+      ).join('');
+  };
+
+  /* ---------------- الهاشتاجات ---------------- */
+  Views.hashtags = function () {
+    return '<h2 class="sec">مجموعات الهاشتاجات</h2>' +
+      '<p class="lead">مجموعة لكل بلد. انسخها مرة واحدة وحطها في آخر البوست.</p>' +
+      State.data.hashtagSets.map((s) =>
+        '<div class="card">' +
+          '<div class="card-head"><div><h3 class="card-title">' + esc(s.name) + '</h3>' +
+          '<p class="card-sub">' + s.tags.length + ' هاشتاج</p></div>' +
+          '<div class="btn-row" style="margin:0">' +
+            '<button class="btn btn-sm btn-gold" type="button" data-act="copy-tags" data-id="' + esc(s.id) + '">نسخ</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-act="del-tags" data-id="' + esc(s.id) + '">حذف</button>' +
+          '</div></div>' +
+          '<div class="tags-cloud">' + s.tags.map((t) => '<span class="tag-pill">' + esc(t) + '</span>').join('') + '</div>' +
+        '</div>'
+      ).join('') +
+      '<div class="card" style="margin-top:16px">' +
+        '<h3 class="card-title">مجموعة جديدة</h3>' +
+        '<div class="row two" style="margin-top:10px">' +
+          '<div class="field"><label>الاسم</label><input type="text" id="hsName" placeholder="مثال: قطر"></div>' +
+          '<div class="field"><label>البلد</label><input type="text" id="hsCountry" placeholder="QA" dir="ltr"></div>' +
+        '</div>' +
+        '<div class="field"><label>الهاشتاجات (مسافة بين كل واحد)</label>' +
+          '<input type="text" id="hsTags" dir="ltr" placeholder="#قطر #الدوحة #عروض"></div>' +
+        '<button class="btn btn-gold" type="button" data-act="add-tags">إضافة المجموعة</button>' +
+      '</div>';
+  };
+
+  /* ---------------- الحملات ---------------- */
+  Views.campaigns = function () {
+    return '<h2 class="sec">حملاتنا</h2>' +
+      '<p class="lead">كل حملة بلينكها وكودها. «نسخ اللينك» بينسخ اللينك كامل https.</p>' +
+      State.data.campaigns.map((c) =>
+        '<div class="card">' +
+          '<div class="card-head"><div style="display:flex;gap:10px;align-items:flex-start">' +
+            '<div class="camp-color" style="background:' + esc(c.color || '#C9A227') + '"></div>' +
+            '<div><h3 class="card-title">' + esc(c.name) + '</h3>' +
+            '<p class="card-sub">' + esc(c.notes || '') + '</p></div></div>' +
+          '</div>' +
+          (c.image ? '<img class="camp-img" src="' + esc(c.image) + '" alt="' + esc(c.name) + '">' : '') +
+          '<div class="camp-media">' +
+            '<label class="btn btn-sm" for="img-' + esc(c.id) + '">📷 ' + (c.image ? 'تغيير صورة الحملة' : 'إضافة صورة للحملة') + '</label>' +
+            '<input id="img-' + esc(c.id) + '" type="file" accept="image/*" data-act="camp-image" data-id="' + esc(c.id) + '" hidden>' +
+            (c.image ? '<button class="btn btn-sm btn-danger" type="button" data-act="del-camp-image" data-id="' + esc(c.id) + '">مسح الصورة</button>' : '') +
+          '</div>' +
+          (c.link ? '<div class="copy-box"><code>' + esc(c.link) + '</code>' +
+            '<button class="btn btn-sm" type="button" data-act="copy-camp" data-id="' + esc(c.id) + '">نسخ</button>' +
+            '<a class="btn btn-sm btn-ghost" href="' + esc(c.link) + '" target="_blank" rel="noopener">فتح</a></div>' : '') +
+          (c.code ? '<div class="copy-box"><code>' + esc(c.code) + '</code>' +
+            '<button class="btn btn-sm" type="button" data-act="copy-code" data-id="' + esc(c.id) + '">نسخ الكود</button></div>' : '') +
+          '<div class="btn-row">' +
+            '<button class="btn btn-sm" type="button" data-act="camp-posts" data-id="' + esc(c.id) + '">بوستات الحملة (' + State.data.posts.filter((p) => p.campaignId === c.id).length + ')</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-act="del-camp" data-id="' + esc(c.id) + '">حذف</button>' +
+          '</div>' +
+        '</div>'
+      ).join('') +
+      '<div class="card" style="margin-top:16px">' +
+        '<h3 class="card-title">حملة جديدة</h3>' +
+        '<div class="row two" style="margin-top:10px">' +
+          '<div class="field"><label>الاسم</label><input type="text" id="cpName" placeholder="مثال: عرض رمضان"></div>' +
+          '<div class="field"><label>كود (اختياري)</label><input type="text" id="cpCode" dir="ltr"></div>' +
+        '</div>' +
+        '<div class="field"><label>اللينك</label><input type="url" id="cpLink" dir="ltr" placeholder="https://"></div>' +
+        '<div class="field"><label>ملاحظات</label><input type="text" id="cpNotes"></div>' +
+        '<button class="btn btn-gold" type="button" data-act="add-camp">إضافة الحملة</button>' +
+      '</div>';
+  };
+
+  /* ---------------- الأرشيف ---------------- */
+  Views.links = function () {
+    const items = State.data.links.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return '<h2 class="sec">أرشيف اللينكات <span class="count">' + items.length + '</span></h2>' +
+      '<p class="lead">كل لينك بنستخدمه في الدعاية محفوظ هنا عشان ما يتوهش.</p>' +
+      (items.length ? '<div class="list">' + items.map((l) =>
+        '<div class="item"><div class="item-main">' +
+          '<div class="item-title">' + esc(l.title || l.url) + '</div>' +
+          '<div class="item-sub">' + esc(l.url) + (l.notes ? ' · ' + esc(l.notes) : '') + '</div></div>' +
+          '<div style="display:flex;gap:6px;flex:0 0 auto">' +
+          '<button class="btn btn-sm" type="button" data-act="copy-link" data-id="' + esc(l.id) + '">نسخ</button>' +
+          '<a class="btn btn-sm btn-ghost" href="' + esc(l.url) + '" target="_blank" rel="noopener">فتح</a>' +
+          '<button class="btn btn-sm btn-danger" type="button" data-act="del-link" data-id="' + esc(l.id) + '">حذف</button>' +
+          '</div></div>'
+      ).join('') + '</div>' : '<div class="empty">الأرشيف فاضي.</div>') +
+      '<div class="card" style="margin-top:16px">' +
+        '<h3 class="card-title">إضافة لينك</h3>' +
+        '<div class="field" style="margin-top:10px"><label>الاسم</label><input type="text" id="lkTitle" placeholder="لينك المنتج"></div>' +
+        '<div class="field"><label>اللينك</label><input type="url" id="lkUrl" dir="ltr" placeholder="https://"></div>' +
+        '<div class="field"><label>ملاحظات</label><input type="text" id="lkNotes"></div>' +
+        '<button class="btn btn-gold" type="button" data-act="add-link">إضافة</button>' +
+      '</div>';
+  };
+
+  /* ---------------- الإعدادات ---------------- */
+  Views.settings = function () {
+    const C = M.Cloud;
+    const user = C.user;
+    const authBlock = !C.ready
+      ? '<div class="empty">السحابة مش متاحة دلوقتي — التطبيق شغال محلي على الجهاز. ' + (C.error ? '<br><span class="mono" style="font-size:.72rem">' + esc(C.error) + '</span>' : '') + '</div>'
+      : (user
+        ? '<div class="item"><div class="item-main"><div class="item-title">مسجّل كـ ' + esc(user.email || '') + '</div>' +
+          '<div class="item-sub">البيانات بتتزامن تلقائي على كل الأجهزة</div></div>' +
+          '<button class="btn btn-sm" type="button" data-act="signout">خروج</button></div>'
+        : '<div class="row two">' +
+            '<div class="field"><label>الإيميل</label><input type="email" id="authEmail" dir="ltr" autocomplete="username"></div>' +
+            '<div class="field"><label>الباسورد</label><input type="password" id="authPass" dir="ltr" autocomplete="current-password"></div>' +
+          '</div>' +
+          '<div class="btn-row">' +
+            '<button class="btn btn-gold" type="button" data-act="signin">تسجيل الدخول</button>' +
+            '<button class="btn" type="button" data-act="signup">إنشاء حساب</button>' +
+            '<button class="btn btn-ghost" type="button" data-act="reset">نسيت الباسورد</button>' +
+          '</div>' +
+          '<p class="note" style="margin-top:10px">أول مرة: اكتب إيميلك وباسورد من عندك (٦ حروف على الأقل) واضغط «إنشاء حساب». بعد كده سجّل الدخول بنفسهم من أي جهاز.</p>');
+
+    return '' +
+      '<h2 class="sec">الإعدادات</h2>' +
+      '<div class="card"><h3 class="card-title">المزامنة بين الأجهزة</h3>' +
+        '<p class="card-sub">Firebase — مشروع MAS Trading (خطة مجانية)</p>' +
+        '<div style="margin-top:12px">' + authBlock + '</div>' +
+      '</div>' +
+      '<div class="card"><h3 class="card-title">النسخ الاحتياطي</h3>' +
+        '<p class="card-sub">نزّل نسخة من كل بياناتك كملف، أو رجّع نسخة قديمة.</p>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-gold" type="button" data-act="export">تنزيل نسخة</button>' +
+          '<button class="btn" type="button" data-act="import">استيراد نسخة</button>' +
+          '<input type="file" id="importFile" accept="application/json,.json" style="display:none">' +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><h3 class="card-title">قاعدة الهاشتاجات</h3>' +
+        '<p class="card-sub">القاعدة المدمجة بتشتغل أوفلاين. لما يكون فيه نت بنسحب أحدث نسخة من السحابة تلقائيًا. تقدر كمان تحدّثها من ملف JSON.</p>' +
+        '<div class="btn-row">' +
+          '<button class="btn" type="button" data-act="import-rules">استيراد قاعدة JSON</button>' +
+          '<input type="file" id="rulesFile" accept="application/json,.json" style="display:none">' +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><h3 class="card-title">معلومات</h3>' +
+        '<p class="card-sub">' + State.data.posts.length + ' بوست · ' + State.data.campaigns.length + ' حملة · ' + State.data.hashtagSets.length + ' مجموعة هاشتاجات · ' + State.data.links.length + ' لينك</p>' +
+        '<p class="card-sub">آخر تحديث: ' + esc(M.fmtDate(new Date(State.data.updatedAt || Date.now()).toISOString(), true)) + '</p>' +
+        '<p class="card-sub">إصدار ' + esc((window.MAS_CONFIG || {}).version || '1.0') + '</p>' +
+      '</div>' +
+      '<div class="card"><h3 class="card-title" style="color:#F0A5AE">منطقة الخطر</h3>' +
+        '<p class="card-sub">مسح البيانات من الجهاز ده وإرجاع بيانات البداية. (السحابة مش بتتمسح إلا لو مسحت من جهاز تاني.)</p>' +
+        '<div class="btn-row"><button class="btn btn-danger" type="button" data-act="reset-local">مسح وإرجاع البداية</button></div>' +
+      '</div>';
+  };
+})();
+
+/* ===== main.js ===== */
+/* التشغيل: التنقل، الأحداث، الحفظ، المزامنة */
+(function () {
+  const M = window.MAS;
+  const { esc, State, toast, copyText, uid } = M;
+
+  const now = new Date();
+  const App = {
+    ui: {
+      view: 'home',
+      editingId: null,
+      calYear: now.getFullYear(),
+      calMonth: now.getMonth(),
+      calDay: M.dateKey(now),
+      filters: { q: '', status: '', platform: '', campaign: '' },
+      country: 'EG'
+    },
+
+    boot() {
+      if (this.booted) return;
+      this.booted = true;
+      State.init();
+      this.bind();
+      M.Cloud.init().then(() => { this.renderAll(); M.Cloud.pullTagRules(); });
+      this.renderAll();
+      this.hydrateCompose();
+    },
+
+    /* ---------- رسم ---------- */
+    renderAll() {
+      this.renderView(this.ui.view);
+      M.Cloud.setChip();
+    },
+
+    renderView(view) {
+      const map = {
+        home: 'home', new: 'compose', library: 'library', calendar: 'calendar',
+        templates: 'templates', hashtags: 'hashtags', campaigns: 'campaigns',
+        links: 'links', settings: 'settings'
+      };
+      document.querySelectorAll('.view').forEach((el) => { el.hidden = el.dataset.view !== view; });
+      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === view));
+      const el = document.getElementById('view-' + view);
+      if (!el) return;
+      const fn = window.Views[map[view]];
+      if (!fn) return;
+      el.innerHTML = fn();
+      if (view === 'library') {
+        const list = document.getElementById('libList');
+        if (list) list.innerHTML = window.Views.libraryList();
+      }
+      if (view === 'new') this.hydrateCompose();
+      if (view === 'settings') this.bindImport();
+    },
+
+    go(view) {
+      this.ui.view = view;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.renderView(view);
+    },
+
+    /* ---------- التنقل والأحداث ---------- */
+    bind() {
+      document.getElementById('tabs').addEventListener('click', (e) => {
+        const t = e.target.closest('.tab');
+        if (t) this.go(t.dataset.view);
+      });
+      document.getElementById('btnNewTop').addEventListener('click', () => {
+        this.ui.editingId = null;
+        this.go('new');
+      });
+      document.addEventListener('click', (e) => this.onClick(e));
+      document.addEventListener('change', (e) => this.onChange(e));
+      document.addEventListener('input', (e) => this.onInput(e));
+    },
+
+    onClick(e) {
+      const tab = e.target.closest('.tab[data-view]');
+      if (tab) { this.go(tab.dataset.view); return; }
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const act = el.dataset.act;
+      const id = el.dataset.id;
+
+      switch (act) {
+        case 'go': this.go(el.dataset.view); break;
+        case 'expand': el.classList.toggle('open'); break;
+
+        case 'copy': {
+          const p = State.post(id);
+          if (p) copyText(M.finalText(p), 'اتنسخ — جاهز للنشر');
+          break;
+        }
+        case 'edit': {
+          this.ui.editingId = id;
+          this.go('new');
+          break;
+        }
+        case 'dup': {
+          const p = State.post(id);
+          if (!p) break;
+          const copy = JSON.parse(JSON.stringify(p));
+          copy.id = uid('p');
+          copy.status = 'draft';
+          copy.scheduledAt = '';
+          copy.publishedAt = '';
+          copy.createdAt = Date.now();
+          copy.updatedAt = Date.now();
+          State.data.posts.unshift(copy);
+          State.persist();
+          this.refresh();
+          toast('اتعمل نسخة مسودة');
+          break;
+        }
+        case 'del': {
+          if (!confirm('تحذف البوست ده؟')) break;
+          State.data.removed = State.data.removed || {};
+          State.data.removed.posts = (State.data.removed.posts || []).concat([id]);
+          State.data.posts = State.data.posts.filter((p) => p.id !== id);
+          State.persist();
+          this.refresh();
+          toast('اتحذف');
+          break;
+        }
+
+        case 'save': this.savePost(el.dataset.status); break;
+        case 'use-suggested': {
+          const tags = this.suggestions();
+          const input = document.getElementById('fTags');
+          if (!input) break;
+          const have = input.value.split(/[\s,]+/).filter(Boolean);
+          tags.forEach((t) => { if (have.indexOf(t) === -1) have.push(t); });
+          input.value = have.join(' ');
+          this.updatePreview();
+          toast('الهاشتاجات المقترحة اتحطت');
+          break;
+        }
+        case 'copy-preview': {
+          const t = this.previewText();
+          copyText(t, 'النص النهائي اتنسخ');
+          break;
+        }
+        case 'cancel-edit': this.ui.editingId = null; this.go('library'); break;
+
+        case 'filter-status':
+          this.ui.filters.status = el.dataset.status;
+          this.renderView('library');
+          break;
+        case 'filter-platform':
+          this.ui.filters.platform = el.dataset.platform;
+          this.renderView('library');
+          break;
+
+        case 'cal-prev': {
+          this.ui.calMonth--;
+          if (this.ui.calMonth < 0) { this.ui.calMonth = 11; this.ui.calYear--; }
+          this.renderView('calendar');
+          break;
+        }
+        case 'cal-next': {
+          this.ui.calMonth++;
+          if (this.ui.calMonth > 11) { this.ui.calMonth = 0; this.ui.calYear++; }
+          this.renderView('calendar');
+          break;
+        }
+        case 'cal-day': this.ui.calDay = el.dataset.day; this.renderView('calendar'); break;
+
+        case 'use-tpl': {
+          const tpl = State.data.templates.find((t) => t.id === id);
+          if (!tpl) break;
+          this.ui.editingId = null;
+          this.go('new');
+          const ta = document.getElementById('fText');
+          if (ta) ta.value = tpl.body;
+          document.querySelectorAll('#fPlatforms .pick').forEach((b) => {
+            b.classList.toggle('on', b.dataset.pf === tpl.platform);
+          });
+          this.updatePreview();
+          toast('القالب اتحط — عدّل وانشر');
+          break;
+        }
+
+        case 'copy-tags': {
+          const s = State.data.hashtagSets.find((x) => x.id === id);
+          if (s) copyText(s.tags.join(' '), 'الهاشتاجات اتنسخت');
+          break;
+        }
+        case 'del-tags': {
+          if (!confirm('تحذف المجموعة؟')) break;
+          State.data.removed = State.data.removed || {};
+          State.data.removed.hashtagSets = (State.data.removed.hashtagSets || []).concat([id]);
+          State.data.hashtagSets = State.data.hashtagSets.filter((x) => x.id !== id);
+          State.persist(); this.renderView('hashtags');
+          break;
+        }
+        case 'add-tags': {
+          const name = (document.getElementById('hsName') || {}).value || '';
+          const country = (document.getElementById('hsCountry') || {}).value || '';
+          const tags = ((document.getElementById('hsTags') || {}).value || '').split(/[\s,]+/).filter(Boolean)
+            .map((t) => t.startsWith('#') ? t : '#' + t);
+          if (!name.trim() || !tags.length) { toast('اكتب الاسم والهاشتاجات', true); break; }
+          State.data.hashtagSets.push({ id: uid('hs'), name: name.trim(), country: country.trim().toUpperCase(), tags });
+          State.persist(); this.renderView('hashtags');
+          toast('اتضافت');
+          break;
+        }
+
+        case 'del-camp-image': {
+          const c = State.campaign(id);
+          if (!c) break;
+          delete c.image;
+          State.persist();
+          M.Cloud.saveMedia(id, '');
+          this.renderView('campaigns');
+          toast('اتمسحت الصورة');
+          break;
+        }
+        case 'copy-camp': {
+          const c = State.campaign(id);
+          if (c && c.link) copyText(c.link, 'لينك الحملة اتنسخ');
+          else toast('الحملة دي مش متسجل لها لينك', true);
+          break;
+        }
+        case 'copy-code': {
+          const c = State.campaign(id);
+          if (c && c.code) copyText(c.code, 'الكود اتنسخ');
+          break;
+        }
+        case 'del-camp': {
+          if (!confirm('تحذف الحملة؟ البوستات المرتبطة بيها هتفضل موجودة.')) break;
+          State.data.removed = State.data.removed || {};
+          State.data.removed.campaigns = (State.data.removed.campaigns || []).concat([id]);
+          State.data.campaigns = State.data.campaigns.filter((c) => c.id !== id);
+          State.persist(); this.renderView('campaigns');
+          break;
+        }
+        case 'camp-posts': {
+          this.ui.filters = { q: '', status: '', platform: '', campaign: id };
+          this.go('library');
+          break;
+        }
+        case 'add-camp': {
+          const name = (document.getElementById('cpName') || {}).value || '';
+          const link = (document.getElementById('cpLink') || {}).value || '';
+          const code = (document.getElementById('cpCode') || {}).value || '';
+          const notes = (document.getElementById('cpNotes') || {}).value || '';
+          if (!name.trim()) { toast('اكتب اسم الحملة', true); break; }
+          if (link && !/^https:\/\//i.test(link)) { toast('اللينك لازم يبدأ بـ https://', true); break; }
+          State.data.campaigns.push({ id: uid('c'), name: name.trim(), link: link.trim(), code: code.trim(), notes: notes.trim(), color: '#C9A227' });
+          State.persist(); this.renderView('campaigns');
+          toast('الحملة اتضافت');
+          break;
+        }
+
+        case 'copy-link': {
+          const l = State.data.links.find((x) => x.id === id);
+          if (l) copyText(l.url, 'اللينك اتنسخ');
+          break;
+        }
+        case 'del-link': {
+          State.data.links = State.data.links.filter((x) => x.id !== id);
+          State.persist(); this.renderView('links');
+          break;
+        }
+        case 'add-link': {
+          const title = (document.getElementById('lkTitle') || {}).value || '';
+          const url = (document.getElementById('lkUrl') || {}).value || '';
+          const notes = (document.getElementById('lkNotes') || {}).value || '';
+          if (!/^https:\/\//i.test(url)) { toast('اللينك لازم يبدأ بـ https://', true); break; }
+          State.data.links.unshift({ id: uid('l'), title: title.trim() || url, url: url.trim(), notes: notes.trim(), createdAt: Date.now() });
+          State.persist(); this.renderView('links');
+          toast('اتضاف');
+          break;
+        }
+
+        case 'signin': this.auth('in'); break;
+        case 'signup': this.auth('up'); break;
+        case 'reset': this.auth('reset'); break;
+        case 'signout': M.Cloud.signOut().then(() => { this.renderView('settings'); toast('خرجت'); }); break;
+        case 'export': this.exportData(); break;
+        case 'import-rules': {
+          const f = document.getElementById('rulesFile');
+          if (f) f.click();
+          break;
+        }
+        case 'import': {
+          const f = document.getElementById('importFile');
+          if (f) f.click();
+          break;
+        }
+        case 'reset-local': {
+          if (!confirm('هتمسح بيانات الجهاز وترجع لبيانات البداية. متأكد؟')) break;
+          localStorage.removeItem('mas_pm_state_v1');
+          State.data = null;
+          State.init();
+          this.renderAll();
+          toast('رجعنا لبيانات البداية');
+          break;
+        }
+        default: break;
+      }
+    },
+
+    async onChange(e) {
+      const imgInput = e.target.closest('input[data-act="camp-image"]');
+      if (imgInput && imgInput.files && imgInput.files[0]) {
+        const file = imgInput.files[0];
+        const campId = imgInput.dataset.id;
+        toast('جاري تجهيز الصورة...');
+        try {
+          const dataUrl = await M.compressImage(file, 480 * 1024);
+          const c = State.campaign(campId);
+          if (c) {
+            c.image = dataUrl;
+            State.persist();
+            M.Cloud.saveMedia(campId, dataUrl);
+            this.renderView('campaigns');
+            toast('الصورة اتحفظت (' + Math.round(dataUrl.length * 0.75 / 1024) + ' كيلو)');
+          }
+        } catch (err) {
+          toast('مش قادر أقرا الصورة دي', true);
+        }
+        imgInput.value = '';
+        return;
+      }
+      const el = e.target.closest('[data-act]');
+      if (el && el.dataset.act === 'setstatus') {
+        const p = State.post(el.dataset.id);
+        if (!p) return;
+        const st = el.value;
+        p.status = st;
+        p.updatedAt = Date.now();
+        if (st === 'published' && !p.publishedAt) p.publishedAt = new Date().toISOString();
+        if (st === 'scheduled' && !p.scheduledAt) {
+          const d = new Date(Date.now() + 3600000);
+          d.setSeconds(0, 0);
+          p.scheduledAt = d.toISOString().slice(0, 16);
+        }
+        State.persist();
+        this.refresh();
+        toast('الحالة: ' + M.statusName(st));
+        return;
+      }
+      if (e.target.id === 'fCountry') {
+        this.ui.country = e.target.value;
+        this.updatePreview();
+        return;
+      }
+      if (e.target.id === 'libCampaign') {
+        this.ui.filters.campaign = e.target.value;
+        const list = document.getElementById('libList');
+        if (list) list.innerHTML = window.Views.libraryList();
+        return;
+      }
+      if (e.target.id === 'fHashSet' && e.target.value) {
+        const s = State.data.hashtagSets.find((x) => x.id === e.target.value);
+        const tagsInput = document.getElementById('fTags');
+        if (s && tagsInput) {
+          const have = tagsInput.value.split(/\s+/).filter(Boolean);
+          const add = s.tags.filter((t) => have.indexOf(t) === -1);
+          tagsInput.value = have.concat(add).join(' ');
+          this.updatePreview();
+          toast('اتضافت هاشتاجات ' + s.name);
+        }
+        e.target.value = '';
+        return;
+      }
+      if (e.target.id === 'fTemplate' && e.target.value) {
+        const tpl = State.data.templates.find((t) => t.id === e.target.value);
+        const ta = document.getElementById('fText');
+        if (tpl && ta) {
+          if (ta.value.trim() && !confirm('تحط نص القالب مكان النص الحالي؟')) { e.target.value = ''; return; }
+          ta.value = tpl.body;
+          document.querySelectorAll('#fPlatforms .pick').forEach((b) => {
+            if (b.dataset.pf === tpl.platform) b.classList.add('on');
+          });
+          this.updatePreview();
+        }
+        e.target.value = '';
+        return;
+      }
+    },
+
+    onInput(e) {
+      if (e.target.id === 'libSearch') {
+        this.ui.filters.q = e.target.value;
+        const list = document.getElementById('libList');
+        if (list) list.innerHTML = window.Views.libraryList();
+        return;
+      }
+      if (e.target.closest('#view-new')) this.updatePreview();
+    },
+
+    /* ---------- بوست جديد ---------- */
+    hydrateCompose() {
+      const box = document.getElementById('fPlatforms');
+      if (box) {
+        box.addEventListener('click', (e) => {
+          const b = e.target.closest('.pick');
+          if (!b) return;
+          b.classList.toggle('on');
+          this.updatePreview();
+        });
+      }
+      this.updatePreview();
+    },
+
+    composeValues() {
+      const g = (id) => (document.getElementById(id) || {}).value || '';
+      const platforms = Array.prototype.map.call(document.querySelectorAll('#fPlatforms .pick.on'), (b) => b.dataset.pf);
+      return {
+        text: g('fText'), platforms,
+        campaignId: g('fCampaign'), status: g('fStatus'),
+        scheduledAt: g('fSched'), link: g('fLink'),
+        tags: g('fTags').split(/[\s,]+/).filter(Boolean).map((t) => t.startsWith('#') ? t : '#' + t),
+        notes: g('fNotes')
+      };
+    },
+
+    previewText() {
+      const v = this.composeValues();
+      return M.finalText(v);
+    },
+
+    suggestions() {
+      const v = this.composeValues();
+      return M.suggestTags(State.data, { text: v.text, campaignId: v.campaignId, country: this.ui.country, platforms: v.platforms });
+    },
+
+    renderSuggestions() {
+      const box = document.getElementById('suggestTags');
+      if (!box) return;
+      const tags = this.suggestions();
+      box.innerHTML = tags.length
+        ? tags.map((t) => '<span class="tag-pill">' + M.esc(t) + '</span>').join('')
+        : '<span class="note">اكتب نص البوست أو اختار حملة عشان أقترح هاشتاجات.</span>';
+    },
+
+    updatePreview() {
+      const pv = document.getElementById('pvText');
+      const cnt = document.getElementById('charCount');
+      this.renderSuggestions();
+      if (!pv) return;
+      const t = this.previewText();
+      pv.textContent = t || '—';
+      if (cnt) {
+        const len = t.length;
+        cnt.textContent = len + ' حرف';
+        cnt.className = 'counter' + (len > 280 ? ' over' : '');
+      }
+    },
+
+    savePost(status) {
+      const v = this.composeValues();
+      if (!v.text.trim()) { toast('اكتب نص البوست الأول', true); return; }
+      if (!v.platforms.length) { toast('اختار منصة واحدة على الأقل', true); return; }
+      if (v.link && !/^https:\/\//i.test(v.link)) { toast('اللينك لازم يبدأ بـ https://', true); return; }
+      let scheduledAt = v.scheduledAt;
+      if (status === 'scheduled' && !scheduledAt) {
+        const d = new Date(Date.now() + 3600000);
+        d.setSeconds(0, 0);
+        scheduledAt = d.toISOString().slice(0, 16);
+      }
+      const existing = this.ui.editingId ? State.post(this.ui.editingId) : null;
+      if (existing) {
+        Object.assign(existing, {
+          text: v.text, platforms: v.platforms, campaignId: v.campaignId,
+          scheduledAt, link: v.link, tags: v.tags, notes: v.notes,
+          status, updatedAt: Date.now()
+        });
+        if (status === 'published' && !existing.publishedAt) existing.publishedAt = new Date().toISOString();
+      } else {
+        State.data.posts.unshift({
+          id: uid('p'), text: v.text, platforms: v.platforms, campaignId: v.campaignId,
+          scheduledAt, link: v.link, tags: v.tags, notes: v.notes, status,
+          createdAt: Date.now(), updatedAt: Date.now(),
+          publishedAt: status === 'published' ? new Date().toISOString() : '',
+          author: 'MAS Trading'
+        });
+      }
+      State.persist();
+      this.ui.editingId = null;
+      toast(status === 'published' ? 'اتسجل كمنشور ✅' : status === 'scheduled' ? 'اتجدول 📅' : 'اتحفظ كمسودة');
+      this.go('library');
+    },
+
+    refresh() {
+      if (this.ui.view === 'library') this.renderView('library');
+      else this.renderView(this.ui.view);
+    },
+
+    /* ---------- حساب ---------- */
+    async auth(kind) {
+      const email = ((document.getElementById('authEmail') || {}).value || '').trim();
+      const pass = (document.getElementById('authPass') || {}).value || '';
+      try {
+        if (kind === 'reset') {
+          if (!email) { toast('اكتب إيميلك الأول', true); return; }
+          await M.Cloud.reset(email);
+          toast('اتبعت لينك تغيير الباسورد على الإيميل');
+          return;
+        }
+        if (!email || pass.length < 6) { toast('إيميل وباسورد ٦ حروف على الأقل', true); return; }
+        if (kind === 'up') { await M.Cloud.signUp(email, pass); toast('اتعمل الحساب ✅'); }
+        else { await M.Cloud.signIn(email, pass); toast('تم الدخول — البيانات بتتزامن'); }
+        setTimeout(() => this.renderView('settings'), 800);
+      } catch (err) {
+        const code = String(err && err.code || '');
+        const msg = code.indexOf('invalid-credential') > -1 || code.indexOf('wrong-password') > -1 ? 'الباسورد غلط'
+          : code.indexOf('user-not-found') > -1 ? 'مفيش حساب بالإيميل ده — اضغط «إنشاء حساب»'
+          : code.indexOf('email-already-in-use') > -1 ? 'الإيميل ده عليه حساب بالفعل — سجّل الدخول'
+          : code.indexOf('weak-password') > -1 ? 'الباسورد ضعيف'
+          : code.indexOf('network') > -1 ? 'مشكلة نت'
+          : (err && err.message) || 'حصل خطأ';
+        toast(msg, true);
+      }
+    },
+
+    /* ---------- نسخ احتياطي ---------- */
+    exportData() {
+      const blob = new Blob([JSON.stringify(State.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mas-posts-' + M.dateKey(new Date()) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('النسخة اتنزلت');
+    },
+
+    bindImport() {
+      const rf = document.getElementById('rulesFile');
+      if (rf && !rf.dataset.bound) {
+        rf.dataset.bound = '1';
+        rf.addEventListener('change', () => {
+          const file = rf.files && rf.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              const rules = parsed.rules || parsed;
+              if (!rules || !rules.byCampaign) throw new Error('bad');
+              State.data.tagRules = rules;
+              State.persist();
+              toast('قاعدة الهاشتاجات اتحدثت');
+              this.refresh();
+            } catch (err) { toast('ملف القاعدة مش صالح', true); }
+          };
+          reader.readAsText(file);
+        });
+      }
+      const f = document.getElementById('importFile');
+      if (!f || f.dataset.bound) return;
+      f.dataset.bound = '1';
+      f.addEventListener('change', () => {
+        const file = f.files && f.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.posts)) throw new Error('ملف غير صالح');
+            State.replace(parsed);
+            M.Cloud.schedule();
+            this.renderAll();
+            toast('اتسترجع ' + parsed.posts.length + ' بوست');
+          } catch (err) {
+            toast('الملف مش صالح', true);
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+  };
+
+  window.App = App;
+  document.addEventListener('DOMContentLoaded', () => App.boot());
+  if (document.readyState !== 'loading') App.boot();
+})();
+
+</script>
+</body>
+</html>
