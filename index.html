@@ -2706,5 +2706,587 @@ window.MAS_SEED = {
 })();
 
 </script>
+<!-- ===== MAS PostPilot — Campaign Runner (add-on) =====
+     Adds a «النشر السريع» tab: pick a campaign, pick groups, then one «التالي» button
+     copies the text (and the image when there is one) and opens the next group in a new tab.
+     It never posts to Facebook and never touches the user's cookies or password. -->
+<style>
+  .ppr-wrap{display:flex;flex-direction:column;gap:14px}
+  .ppr-card{background:var(--navy-3,#10243F);border:1px solid var(--line,rgba(201,162,39,.22));border-radius:16px;padding:14px}
+  .ppr-card h3{margin:0 0 10px;font-size:1.05rem;color:var(--gold-2,#E3C46A)}
+  .ppr-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .ppr-col{display:flex;flex-direction:column;gap:8px}
+  .ppr-btn{border:1px solid var(--gold,#C9A227);background:transparent;color:var(--ink,#F5F1E6);padding:9px 14px;border-radius:12px;cursor:pointer;font-weight:600}
+  .ppr-btn:hover{background:rgba(201,162,39,.12)}
+  .ppr-btn.primary{background:var(--gold,#C9A227);color:#151006;border-color:var(--gold,#C9A227)}
+  .ppr-btn.primary:disabled{opacity:.45;cursor:not-allowed}
+  .ppr-btn.small{padding:5px 10px;font-size:.82rem;border-radius:9px}
+  .ppr-btn.danger{border-color:var(--red,#B23A48);color:#F2C4C9}
+  .ppr-input,.ppr-textarea,.ppr-select{width:100%;background:var(--navy-2,#061426);border:1px solid var(--line-2,rgba(255,255,255,.08));color:var(--ink,#F5F1E6);border-radius:12px;padding:10px 12px}
+  .ppr-textarea{min-height:130px;resize:vertical;line-height:1.7}
+  .ppr-select{cursor:pointer}
+  .ppr-hint{color:var(--muted,#8FA0B8);font-size:.84rem;line-height:1.6}
+  .ppr-big{font-size:1.6rem;font-weight:800;color:var(--gold-2,#E3C46A)}
+  .ppr-progress{height:10px;background:var(--navy-2,#061426);border-radius:99px;overflow:hidden;border:1px solid var(--line-2,rgba(255,255,255,.08))}
+  .ppr-progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--gold,#C9A227),var(--gold-2,#E3C46A));width:0}
+  .ppr-groups{max-height:340px;overflow:auto;border:1px solid var(--line-2,rgba(255,255,255,.08));border-radius:12px;padding:6px}
+  .ppr-group{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:9px}
+  .ppr-group:hover{background:rgba(255,255,255,.03)}
+  .ppr-group.is-done{opacity:.55}
+  .ppr-group input{margin-top:4px;width:18px;height:18px;accent-color:#C9A227}
+  .ppr-group a{color:var(--ink-2,#C3CDDD);font-size:.86rem;word-break:break-all}
+  .ppr-group .nm{font-size:.93rem;color:var(--ink,#F5F1E6)}
+  .ppr-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.74rem;border:1px solid var(--line,rgba(201,162,39,.22));color:var(--gold-2,#E3C46A)}
+  .ppr-log{width:100%;border-collapse:collapse;font-size:.88rem}
+  .ppr-log th,.ppr-log td{border-bottom:1px solid var(--line-2,rgba(255,255,255,.08));padding:7px 6px;text-align:right}
+  .ppr-log th{color:var(--muted,#8FA0B8);font-weight:600}
+  .ppr-thumb{max-width:190px;max-height:130px;border-radius:10px;border:1px solid var(--line-2,rgba(255,255,255,.08));display:block}
+  .ppr-toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92vw;background:#1F7A5A;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .ppr-toast.err{background:#B23A48}
+  .ppr-sep{height:1px;background:var(--line-2,rgba(255,255,255,.08));margin:6px 0}
+</style>
+
+<section class="view" id="view-run" data-view="run" hidden>
+  <div class="ppr-wrap" id="pprRoot"></div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  var STATE_KEY = 'mas_pm_state_v1';
+  var RUN_KEY = 'mas_pm_run_v1';
+  var EXTRA_GROUPS_KEY = 'mas_pm_run_groups_v1';
+  var IMG_DB = 'mas_pm_run_images';
+  var IMG_STORE = 'images';
+
+  /* ---------- storage ---------- */
+  function readJSON(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { toast('مساحة التخزين اتملّت — احذف صورة قديمة', true); return false; }
+  }
+
+  function baseState() {
+    var s = readJSON(STATE_KEY, null);
+    if (!s) {
+      var seed = window.MAS_SEED || {};
+      return { campaigns: seed.campaigns || [], groups: seed.groups || [], posts: seed.posts || [] };
+    }
+    return {
+      campaigns: s.campaigns || [],
+      groups: s.groups || [],
+      posts: s.posts || []
+    };
+  }
+
+  /* images live in IndexedDB so localStorage never fills up */
+  var idbPromise = null;
+  function idb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('no-idb'));
+    if (!idbPromise) {
+      idbPromise = new Promise(function (resolve, reject) {
+        var req = indexedDB.open(IMG_DB, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(IMG_STORE)) db.createObjectStore(IMG_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+    return idbPromise;
+  }
+  function imgPut(key, blob) {
+    return idb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IMG_STORE, 'readwrite');
+        tx.objectStore(IMG_STORE).put(blob, key);
+        tx.oncomplete = resolve; tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+  function imgGet(key) {
+    return idb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(IMG_STORE, 'readonly');
+        var r = tx.objectStore(IMG_STORE).get(key);
+        r.onsuccess = function () { resolve(r.result || null); };
+        r.onerror = function () { reject(r.error); };
+      });
+    });
+  }
+  function imgDel(key) {
+    return idb().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(IMG_STORE, 'readwrite');
+        tx.objectStore(IMG_STORE).delete(key);
+        tx.oncomplete = resolve; tx.onerror = resolve;
+      });
+    });
+  }
+
+  /* ---------- run state ---------- */
+  function loadRun() {
+    var r = readJSON(RUN_KEY, null) || {};
+    r.campaigns = r.campaigns || {};   // id -> {done:{gid:ts}, queue:[gid], startedAt}
+    r.texts = r.texts || {};           // campaign id -> text override
+    return r;
+  }
+  var RUN = loadRun();
+  function saveRun() { writeJSON(RUN_KEY, RUN); }
+  function runOf(cid) {
+    if (!RUN.campaigns[cid]) RUN.campaigns[cid] = { done: {}, queue: null, startedAt: 0 };
+    return RUN.campaigns[cid];
+  }
+
+  function extraGroups() { return readJSON(EXTRA_GROUPS_KEY, []); }
+
+  function allGroups() {
+    var base = baseState().groups.slice();
+    var seen = {};
+    base.forEach(function (g) { seen[g.id] = 1; });
+    extraGroups().forEach(function (g) { if (!seen[g.id]) base.push(g); });
+    return base;
+  }
+
+  /* ---------- ui helpers ---------- */
+  var root;
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var old = document.querySelector('.ppr-toast');
+    if (old) old.remove();
+    var t = el('div', 'ppr-toast' + (isErr ? ' err' : ''), msg);
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.remove(); }, 3200);
+  }
+
+  /* ---------- ui state ---------- */
+  var ui = { campaignId: null, selected: {}, filter: '' };
+
+  function currentCampaign() {
+    var list = baseState().campaigns;
+    for (var i = 0; i < list.length; i++) if (list[i].id === ui.campaignId) return list[i];
+    return list[0] || null;
+  }
+
+  function campaignText(c) {
+    if (!c) return '';
+    if (RUN.texts[c.id] != null) return RUN.texts[c.id];
+    // fall back to a saved post that belongs to this campaign, else the campaign notes
+    var posts = baseState().posts || [];
+    for (var i = 0; i < posts.length; i++) {
+      var p = posts[i];
+      if (p.campaignId === c.id && (p.body || p.text)) return p.body || p.text;
+    }
+    return '';
+  }
+
+  function groupLabel(g) { return g.name || g.link || g.id; }
+
+  function nextGroup(cid) {
+    var r = runOf(cid);
+    var queue = r.queue && r.queue.length ? r.queue : allGroups().map(function (g) { return g.id; });
+    for (var i = 0; i < queue.length; i++) {
+      if (!r.done[queue[i]]) {
+        var g = byId(queue[i]);
+        if (g) return g;
+      }
+    }
+    return null;
+  }
+  function byId(id) {
+    var gs = allGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+
+  function doneCount(cid) { return Object.keys(runOf(cid).done).length; }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!root) return;
+    root.innerHTML = '';
+    var campaigns = baseState().campaigns;
+    if (!campaigns.length) {
+      root.appendChild(el('div', 'ppr-card', 'مفيش حملات في القاعدة. ضيف حملة من تبويب «حملاتنا» الأول.'));
+      return;
+    }
+    if (!ui.campaignId) ui.campaignId = campaigns[0].id;
+    var c = currentCampaign();
+
+    /* 1. campaign picker + text + image */
+    var c1 = el('div', 'ppr-card');
+    c1.appendChild(el('h3', null, '١ — الحملة'));
+    var sel = el('select', 'ppr-select');
+    campaigns.forEach(function (x) {
+      var o = el('option', null, x.name || x.id);
+      o.value = x.id;
+      if (x.id === ui.campaignId) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () {
+      ui.campaignId = sel.value;
+      render();
+    });
+    c1.appendChild(sel);
+
+    var ta = el('textarea', 'ppr-textarea');
+    ta.placeholder = 'نص البوست اللي هيتنسخ مع كل جروب…';
+    ta.value = campaignText(c);
+    ta.addEventListener('input', function () {
+      RUN.texts[c.id] = ta.value;
+      saveRun();
+    });
+    var lblT = el('div', 'ppr-hint', 'نص البوست (بيتحفظ تلقائيًا)');
+    c1.appendChild(lblT);
+    c1.appendChild(ta);
+
+    var imgRow = el('div', 'ppr-row');
+    var imgBox = el('div', 'ppr-col');
+    var pick = el('input');
+    pick.type = 'file';
+    pick.accept = 'image/*';
+    pick.style.display = 'none';
+    var btnImg = el('button', 'ppr-btn small', 'صورة للحملة');
+    btnImg.type = 'button';
+    btnImg.addEventListener('click', function () { pick.click(); });
+    var btnDelImg = el('button', 'ppr-btn small danger', 'امسح الصورة');
+    btnDelImg.type = 'button';
+    btnDelImg.addEventListener('click', function () {
+      imgDel(c.id).then(function () { toast('اتمسحت الصورة'); render(); });
+    });
+    pick.addEventListener('change', function () {
+      var f = pick.files && pick.files[0];
+      if (!f) return;
+      imgPut(c.id, f).then(function () { toast('الصورة اتحفظت للحملة'); render(); })
+        .catch(function () { toast('مش قادر أحفظ الصورة', true); });
+    });
+    imgRow.appendChild(btnImg);
+    imgRow.appendChild(btnDelImg);
+    imgRow.appendChild(pick);
+    imgBox.appendChild(imgRow);
+    var thumb = el('img', 'ppr-thumb');
+    thumb.alt = '';
+    thumb.style.display = 'none';
+    imgBox.appendChild(thumb);
+    c1.appendChild(imgBox);
+    imgGet(c.id).then(function (blob) {
+      if (!blob) return;
+      thumb.src = URL.createObjectURL(blob);
+      thumb.style.display = 'block';
+    }).catch(function () {});
+    c1.appendChild(el('div', 'ppr-hint', 'الصورة اختيارية. لو موجودة، زر «التالي» بينسخها كمان مع النص، فتلزق الاتنين في البوست.'));
+    root.appendChild(c1);
+
+    /* 2. groups */
+    var c2 = el('div', 'ppr-card');
+    c2.appendChild(el('h3', null, '٢ — الجروبات'));
+    var groups = allGroups();
+    var r = runOf(c.id);
+
+    var toolsRow = el('div', 'ppr-row');
+    var search = el('input', 'ppr-input');
+    search.placeholder = 'فلتر بالاسم أو اللينك';
+    search.value = ui.filter;
+    search.style.maxWidth = '320px';
+    search.addEventListener('input', function () { ui.filter = search.value; renderGroups(); });
+    var btnAll = el('button', 'ppr-btn small', 'تحديد الكل');
+    btnAll.type = 'button';
+    btnAll.addEventListener('click', function () {
+      visibleGroups().forEach(function (g) { ui.selected[g.id] = true; });
+      renderGroups();
+    });
+    var btnNone = el('button', 'ppr-btn small', 'إلغاء التحديد');
+    btnNone.type = 'button';
+    btnNone.addEventListener('click', function () { ui.selected = {}; renderGroups(); });
+    toolsRow.appendChild(search);
+    toolsRow.appendChild(btnAll);
+    toolsRow.appendChild(btnNone);
+    c2.appendChild(toolsRow);
+
+    var listBox = el('div', 'ppr-groups');
+    c2.appendChild(listBox);
+
+    var imp = el('div', 'ppr-col');
+    imp.appendChild(el('div', 'ppr-hint', 'ضيف جروبات: كل سطر «اسم | لينك» أو لينك لوحده.'));
+    var impTa = el('textarea', 'ppr-textarea');
+    impTa.style.minHeight = '90px';
+    impTa.placeholder = 'اسم الجروب | https://www.facebook.com/groups/123456/';
+    var btnImp = el('button', 'ppr-btn small', 'ضيف الجروبات دي');
+    btnImp.type = 'button';
+    btnImp.addEventListener('click', function () {
+      var added = importGroups(impTa.value);
+      impTa.value = '';
+      toast(added ? ('اتضاف ' + added + ' جروب') : 'مفيش لينكات جديدة', !added);
+      render();
+    });
+    imp.appendChild(impTa);
+    imp.appendChild(btnImp);
+    c2.appendChild(imp);
+    root.appendChild(c2);
+
+    /* 3. run */
+    var c3 = el('div', 'ppr-card');
+    c3.appendChild(el('h3', null, '٣ — انشر'));
+    var total = groups.length;
+    var done = doneCount(c.id);
+    var counter = el('div', 'ppr-row');
+    counter.appendChild(el('span', 'ppr-big', done + ' / ' + total));
+    var nx = nextGroup(c.id);
+    counter.appendChild(el('span', 'ppr-badge', nx ? ('التالي: ' + groupLabel(nx)) : 'خلصت كل الجروبات'));
+    c3.appendChild(counter);
+
+    var bar = el('div', 'ppr-progress');
+    var fill = el('i');
+    fill.style.width = total ? Math.round((done / total) * 100) + '%' : '0';
+    bar.appendChild(fill);
+    c3.appendChild(bar);
+
+    var actions = el('div', 'ppr-row');
+    actions.style.marginTop = '10px';
+    var btnNext = el('button', 'ppr-btn primary', 'التالي');
+    btnNext.type = 'button';
+    btnNext.disabled = !nx;
+    btnNext.addEventListener('click', doNext);
+    var btnReset = el('button', 'ppr-btn small danger', 'ابدأ الحملة من الأول');
+    btnReset.type = 'button';
+    btnReset.addEventListener('click', function () {
+      if (!confirm('هتمسح علامات «تم» كلها للحملة دي؟')) return;
+      RUN.campaigns[c.id] = { done: {}, queue: null, startedAt: 0 };
+      saveRun(); render();
+    });
+    var btnQueue = el('button', 'ppr-btn small', 'اقصر التشغيل على المحدد');
+    btnQueue.type = 'button';
+    btnQueue.addEventListener('click', function () {
+      var ids = Object.keys(ui.selected).filter(function (k) { return ui.selected[k]; });
+      if (!ids.length) { toast('محددتش جروبات', true); return; }
+      runOf(c.id).queue = ids;
+      saveRun();
+      toast('التشغيل بقى على ' + ids.length + ' جروب');
+      render();
+    });
+    actions.appendChild(btnNext);
+    actions.appendChild(btnQueue);
+    actions.appendChild(btnReset);
+    c3.appendChild(actions);
+    c3.appendChild(el('div', 'ppr-hint', '«التالي» بينسخ النص (والصورة) ويفتح الجروب في تاب جديد، وبيعلّم الجروب إنه تم. الصق في فيسبوك، ارجع هنا، واضغط «التالي» تاني.'));
+    root.appendChild(c3);
+
+    /* 4. log */
+    var c4 = el('div', 'ppr-card');
+    c4.appendChild(el('h3', null, '٤ — سجل الحملة'));
+    var doneIds = Object.keys(r.done).sort(function (a, b) { return r.done[b] - r.done[a]; });
+    if (!doneIds.length) {
+      c4.appendChild(el('div', 'ppr-hint', 'لسه مفيش جروبات اتعملت في الحملة دي.'));
+    } else {
+      var tbl = el('table', 'ppr-log');
+      var thead = el('thead');
+      var hr = el('tr');
+      ['الجروب', 'الوقت', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+      var tb = el('tbody');
+      doneIds.forEach(function (gid) {
+        var g = byId(gid);
+        var tr = el('tr');
+        tr.appendChild(el('td', null, g ? groupLabel(g) : gid));
+        tr.appendChild(el('td', null, new Date(r.done[gid]).toLocaleString('ar-EG')));
+        var td = el('td');
+        var undo = el('button', 'ppr-btn small', 'تراجع');
+        undo.type = 'button';
+        undo.addEventListener('click', function () {
+          delete r.done[gid]; saveRun(); render();
+        });
+        td.appendChild(undo);
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+      c4.appendChild(tbl);
+    }
+    root.appendChild(c4);
+
+    renderGroups();
+
+    function visibleGroups() {
+      var f = (ui.filter || '').trim().toLowerCase();
+      if (!f) return groups;
+      return groups.filter(function (g) {
+        return (groupLabel(g) + ' ' + (g.link || '')).toLowerCase().indexOf(f) > -1;
+      });
+    }
+    function renderGroups() {
+      listBox.innerHTML = '';
+      var vis = visibleGroups();
+      if (!vis.length) {
+        listBox.appendChild(el('div', 'ppr-hint', 'مفيش نتايج للفلتر.'));
+        return;
+      }
+      vis.forEach(function (g) {
+        var row = el('label', 'ppr-group' + (r.done[g.id] ? ' is-done' : ''));
+        var cb = el('input');
+        cb.type = 'checkbox';
+        cb.checked = !!ui.selected[g.id];
+        cb.addEventListener('change', function () { ui.selected[g.id] = cb.checked; });
+        var txt = el('div');
+        txt.appendChild(el('div', 'nm', groupLabel(g)));
+        if (g.link) {
+          var a = el('a', null, g.link);
+          a.href = g.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          txt.appendChild(a);
+        }
+        row.appendChild(cb);
+        row.appendChild(txt);
+        if (r.done[g.id]) row.appendChild(el('span', 'ppr-badge', 'تم'));
+        listBox.appendChild(row);
+      });
+    }
+  }
+
+  /* ---------- the one button ---------- */
+  function doNext() {
+    var c = currentCampaign();
+    if (!c) return;
+    var r = runOf(c.id);
+    var g = nextGroup(c.id);
+    if (!g) { toast('خلصت كل الجروبات في الحملة دي'); render(); return; }
+    var text = campaignText(c) || '';
+
+    // open the tab first, inside the click gesture, so the popup blocker allows it
+    var win = null;
+    try { win = window.open(g.link, '_blank', 'noopener'); } catch (e) { win = null; }
+
+    // then copy text (and image when there is one)
+    var copyText = text ? navigator.clipboard.writeText(text).catch(function () {
+      return legacyCopy(text);
+    }) : Promise.resolve();
+
+    copyText.then(function () {
+      return imgGet(c.id);
+    }).then(function (blob) {
+      if (!blob || !navigator.clipboard || !window.ClipboardItem) return;
+      var type = blob.type || 'image/png';
+      var item = new ClipboardItem((function () {
+        var o = {}; o[type] = blob; return o;
+      })());
+      return navigator.clipboard.write([item]).catch(function () { /* الصورة مش هتتنسخ، النص اتنسخ */ });
+    }).then(function () {
+      r.done[g.id] = Date.now();
+      if (!r.startedAt) r.startedAt = Date.now();
+      saveRun();
+      toast('تم ' + groupLabel(g) + ' — النص اتنسخ' + (win ? '' : ' (المتصفح منع فتح التاب)'), !win);
+      render();
+    }).catch(function () {
+      r.done[g.id] = Date.now();
+      saveRun();
+      toast('اتفتح الجروب، بس النسخ فشل — انسخ النص يدوي', true);
+      render();
+    });
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return Promise.resolve();
+    } catch (e) { return Promise.reject(e); }
+  }
+
+  /* ---------- group import ---------- */
+  function importGroups(raw) {
+    var lines = String(raw || '').split(/\r?\n/);
+    var existing = extraGroups();
+    var seen = {};
+    allGroups().forEach(function (g) { seen[(g.link || '').replace(/\/+$/, '')] = 1; });
+    var added = 0;
+    lines.forEach(function (line) {
+      var s = line.trim();
+      if (!s) return;
+      var name = '', link = '';
+      var m = s.split(/\s*[|\t]\s*/);
+      if (m.length >= 2 && /^https?:/i.test(m[1])) { name = m[0]; link = m[1]; }
+      else if (/^https?:/i.test(s)) { link = s; }
+      else {
+        var u = s.match(/https?:\/\/\S+/i);
+        if (u) { link = u[0]; name = s.replace(u[0], '').replace(/[|\t-]+$/, '').trim(); }
+      }
+      if (!link) return;
+      link = link.trim();
+      var key = link.replace(/\/+$/, '');
+      if (seen[key]) return;
+      seen[key] = 1;
+      added++;
+      existing.push({
+        id: 'imp-' + Math.random().toString(36).slice(2, 9),
+        name: name || link.replace(/^https?:\/\/(www\.)?facebook\.com\/groups\//i, '').replace(/\/.*$/, ''),
+        link: link,
+        imported: true
+      });
+    });
+    if (added) writeJSON(EXTRA_GROUPS_KEY, existing);
+    return added;
+  }
+
+  /* ---------- tab wiring ---------- */
+  function showRun() {
+    document.querySelectorAll('.view').forEach(function (v) { v.hidden = v.id !== 'view-run'; });
+    document.querySelectorAll('.tabs .tab').forEach(function (t) {
+      t.classList.toggle('is-active', t.dataset.view === 'run');
+    });
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function boot() {
+    root = document.getElementById('pprRoot');
+    if (!root) return;
+    var nav = document.getElementById('tabs');
+    if (nav && !nav.querySelector('[data-view="run"]')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.dataset.view = 'run';
+      b.textContent = 'النشر السريع';
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        showRun();
+      });
+      nav.appendChild(b);
+    }
+    // any other tab click leaves the runner
+    document.addEventListener('click', function (ev) {
+      var t = ev.target.closest && ev.target.closest('.tabs .tab');
+      if (t && t.dataset.view !== 'run') {
+        var v = document.getElementById('view-run');
+        if (v) v.hidden = true;
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.PostPilotRunner = { render: render, show: showRun };
+})();
+</script>
+
 </body>
 </html>
