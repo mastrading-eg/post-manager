@@ -3163,35 +3163,38 @@ window.MAS_SEED = {
     if (!g) { toast('خلصت كل الجروبات في الحملة دي'); render(); return; }
     var text = campaignText(c) || '';
 
-    // open the tab first, inside the click gesture, so the popup blocker allows it
+    // Start the copy inside the click gesture, before anything is awaited.
+    var copyPromise;
+    if (text && navigator.clipboard && navigator.clipboard.writeText) {
+      copyPromise = navigator.clipboard.writeText(text);
+    } else if (text) {
+      copyPromise = legacyCopy(text);
+    } else {
+      copyPromise = Promise.resolve();
+    }
+
+    // Then open the tab, still inside the gesture, so the popup blocker allows it.
     var win = null;
     try { win = window.open(g.link, '_blank', 'noopener'); } catch (e) { win = null; }
 
-    // then copy text (and image when there is one)
-    var copyText = text ? navigator.clipboard.writeText(text).catch(function () {
-      return legacyCopy(text);
-    }) : Promise.resolve();
+    // Mark the group done right away: the post is the user's next step, not ours.
+    r.done[g.id] = Date.now();
+    if (!r.startedAt) r.startedAt = Date.now();
+    saveRun();
+    render();
 
-    copyText.then(function () {
+    copyPromise.then(function () {
+      toast('تم ' + groupLabel(g) + ' — النص اتنسخ' + (win ? '' : ' (المتصفح منع فتح التاب)'));
       return imgGet(c.id);
     }).then(function (blob) {
-      if (!blob || !navigator.clipboard || !window.ClipboardItem) return;
+      if (!blob || !navigator.clipboard || !window.ClipboardItem) return null;
       var type = blob.type || 'image/png';
-      var item = new ClipboardItem((function () {
-        var o = {}; o[type] = blob; return o;
-      })());
-      return navigator.clipboard.write([item]).catch(function () { /* الصورة مش هتتنسخ، النص اتنسخ */ });
-    }).then(function () {
-      r.done[g.id] = Date.now();
-      if (!r.startedAt) r.startedAt = Date.now();
-      saveRun();
-      toast('تم ' + groupLabel(g) + ' — النص اتنسخ' + (win ? '' : ' (المتصفح منع فتح التاب)'), !win);
-      render();
+      var o = {}; o[type] = blob;
+      return navigator.clipboard.write([new ClipboardItem(o)]).then(function () {
+        toast('النص والصورة اتنسخوا — الصق في البوست');
+      });
     }).catch(function () {
-      r.done[g.id] = Date.now();
-      saveRun();
       toast('اتفتح الجروب، بس النسخ فشل — انسخ النص يدوي', true);
-      render();
     });
   }
 
